@@ -1,0 +1,6 @@
+---
+import type { Mode } from '../data/trip';
+type Props = Record<Mode, string>;
+const {paud, awal, lanjut} = Astro.props;
+---
+<span data-level-text data-paud={paud} data-awal={awal} data-lanjut={lanjut}>{awal}</span>

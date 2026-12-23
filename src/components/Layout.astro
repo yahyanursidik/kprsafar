@@ -1,5 +1,5 @@
 ---
-import { House, Images, UsersRound, Volume2, VolumeX, GraduationCap, ChevronDown, Check, X } from '@lucide/astro';
+import { House, Images, UsersRound, Volume2, VolumeX, GraduationCap, ChevronDown, Check, X, BookOpenText, Compass } from '@lucide/astro';
 import {modes} from '../data/trip';
 import '@fontsource-variable/nunito-sans';
 import '@fontsource-variable/baloo-2';
@@ -7,6 +7,7 @@ import '../styles/base.css';
 interface Props { title:string; home?:boolean; reading?:boolean }
 const {title,home=false, reading=false} = Astro.props;
 const path = Astro.url.pathname;
+const levelIcons = {paud:UsersRound,awal:BookOpenText,lanjut:Compass};
 const links = [
   {name:'Beranda',link:'/',Icon:House},
   {name:'Kenangan',link:'/kenangan/',Icon:Images},
@@ -44,7 +45,14 @@ const links = [
   <dialog id="levels" aria-labelledby="level-title">
     <form method="dialog"><button class="round" aria-label="Tutup pilihan"><X/></button></form>
     <h2 id="level-title">Pilih jenjang</h2>
-    {Object.entries(modes).map(([key,labels])=><button class="level-item" data-mode={key}><span>{labels[0]}<small>{labels[1]}</small></span><Check/></button>)}
+    {Object.entries(modes).map(([key,labels])=>{
+      const Icon=levelIcons[key as keyof typeof levelIcons];
+      return <button class="level-item" data-mode={key}>
+        <Icon class="level-icon" aria-hidden="true"/>
+        <span>{labels[0]}<small>{labels[1]}</small></span>
+        <Check class="selected" aria-hidden="true"/>
+      </button>
+    })}
   </dialog>
   <script>
     import { modes, type Mode } from '../data/trip';
@@ -54,7 +62,11 @@ const links = [
     const speaker = document.querySelector<HTMLButtonElement>('.sound')!;
     const level = document.querySelector<HTMLButtonElement>('.level')!;
     const choices = dialog.querySelectorAll<HTMLButtonElement>('.level-item');
+    const copy = document.querySelectorAll<HTMLElement>('[data-level-text]');
     const refresh = () => {
+      if (document.body.dataset.mode !== state.mode) {
+        copy.forEach(el=>el.textContent=el.dataset[state.mode]!);
+      }
       document.body.dataset.mode = state.mode;
       document.body.classList.toggle('still',reduced());
       document.body.classList.toggle('kelas',state.classroom);

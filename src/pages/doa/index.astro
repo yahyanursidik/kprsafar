@@ -1,5 +1,6 @@
 ---
 import {ChevronRight, ChevronLeft} from '@lucide/astro';
+import LevelText from '../../components/LevelText.astro';
 import Layout from '../../components/Layout.astro';
 import PrayerIcon from '../../components/PrayerIcon.astro';
 import {prayerIds, prayers} from '../../data/prayers';
@@ -9,11 +10,11 @@ import {prayerIds, prayers} from '../../data/prayers';
     <a class="back" href="/"><ChevronLeft/>Beranda</a>
     <div class="page-head">
       <h1>Doa dan dzikir safar</h1>
-      <p>Pilih situasi untuk membaca doa bersama.</p>
+      <p><LevelText paud="Tunjuk gambar, lalu ikuti bacaan Ayah atau Ibu." awal="Pilih situasi dan tandai baris yang kamu baca." lanjut="Baca doa lengkap, pelajari artinya, lalu coba tanpa teks."/></p>
     </div>
     <ul>
       {prayerIds.map(id=><li>
-        <a href={'/doa/'+id+'/'}><PrayerIcon id={id}/><span>{prayers[id].name}</span><ChevronRight/></a>
+        <a href={'/doa/'+id+'/'}><PrayerIcon id={id}/><span>{prayers[id].name}<small>{prayers[id].note}</small></span><ChevronRight/></a>
       </li>)}
     </ul>
     <p class="note">Naskah untuk ditelaah bersama pengajar. <a href="/pendamping/#sumber">Lihat sumber bacaan</a></p>
@@ -28,4 +29,15 @@ li a:hover{transform:translateY(-3px);border-color:var(--sea)}
 li a>svg{margin-left:auto;color:var(--sea)}
 .note{font-size:.93rem;margin-top:30px}
 @media(max-width:780px){ul{grid-template-columns:1fr;gap:13px}li a{font-size:1rem;gap:12px;padding:12px}.page-head{margin-top:6px}}
+li small{display:none}
+:global([data-mode="lanjut"]) li small{display:block;font-size:.88rem;line-height:1.36;color:var(--muted);font-weight:650;margin-top:4px}
+:global([data-mode="lanjut"]) li a{height:100%;gap:14px}
+:global([data-mode="paud"]) ul{grid-template-columns:repeat(3,minmax(0,1fr))}
+:global([data-mode="paud"]) li a{flex-direction:column;text-align:center;gap:10px;height:100%;--icon-width:132px}
+:global([data-mode="paud"]) li a>svg{display:none}
+@media(max-width:720px){
+  :global([data-mode="paud"]) ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  :global([data-mode="paud"]) li a{--icon-width:90px;font-size:.94rem;padding:11px 5px}
+  :global([data-mode="lanjut"]) li a{--icon-width:49px;gap:9px}
+}
 </style>

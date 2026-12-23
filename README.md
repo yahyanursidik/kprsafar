@@ -30,6 +30,28 @@ Jika sudah pernah mengunduh versi lama, sambungkan perangkat ke internet dan pil
 
 Build menghasilkan situs statis di `dist/`. Gunakan akar domain dan HTTPS atau alamat loopback untuk service worker. Perubahan teks, model, atau klip memerlukan build ulang. Paket lengkap lama masih tersedia saat paket baru disiapkan. Tautan ke sumber eksternal membutuhkan internet. Peramban dapat menghapus data situs sesuai kebijakan penyimpanannya.
 
+## Cloudflare Workers
+
+Worker `kprsafar` menyajikan halaman yang sudah dibuat Astro. [Konfigurasi Wrangler](wrangler.jsonc) mengarahkan Workers ke `./dist` sesuai [panduan situs statis Astro](https://developers.cloudflare.com/workers/framework-guides/web-apps/astro/). Tidak diperlukan adaptor untuk rendering di server.
+
+| Pengaturan Workers Builds | Nilai |
+|---|---|
+| Cabang produksi | `main` |
+| Direktori proyek | Akar repositori |
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` |
+
+Jalankan `npm run check:cloudflare` untuk membuat situs dan memeriksa paket dengan Wrangler tanpa menerbitkannya. Proses build akan berhenti jika halaman awal, halaman perjalanan, narasi pembuka, atau model koper hilang dari hasil build. Setelah deploy, cocokkan nilai `version` di `/paket.json` dengan log build dan uji `/perjalanan/`.
+
+## Kegiatan sesuai jenjang
+
+Pilih jenjang di kanan atas. SD kelas 1–3 menjadi pilihan awal. Anak bisa berpindah jenjang di tengah latihan. Kendaraan dan jawaban pada halaman yang sama tetap terpilih. Progres perjalanan dan kartu pos disimpan di perangkat.
+
+| PAUD | SD kelas 1–3 | SD kelas 4–6 |
+|---|---|---|
+| ![PAUD memilih gambar kendaraan](docs/jenjang-paud.png) | ![SD awal memilih kendaraan dan rute](docs/jenjang-sd-awal.png) | ![SD lanjut memilih misi](docs/jenjang-sd-lanjut.png) |
+| Tekan **Ayo jalan!**, tunjuk gambar kendaraan dan ikuti cerita bersama pendamping. Narasi berjalan otomatis bila suara aktif dan peramban mengizinkan. | Tekan **Mulai perjalanan**, baca nama rute, lalu pilih jawaban bergambar. Tandai pasangan baris Arab dan Latin saat berlatih. | Tekan **Mulai misi**, pelajari tujuan tiap tahap dan jawab pertanyaan lanjutan. Coba lagi dengan petunjuk bila perlu. Urutkan empat peristiwa sebelum menyimpan kartu pos. |
+
 ## Alur aplikasi
 
 - `/` memuat poster kereta. **Putar koper** mengunduh Three.js dan model yang diperlukan. Setelah itu koper bisa diputar dengan menyeretnya. Jika sudah ada progres, beranda menampilkan kendaraan dan tahap terakhir. Ikon mobil dengan dua panah pada [Pilih kendaraan lainnya](docs/pilih-kendaraan.png) membuka keenam pilihan.
@@ -42,7 +64,6 @@ Build menghasilkan situs statis di `dist/`. Gunakan akar domain dan HTTPS atau a
 - `/doa/` berisi enam kartu dan tautan langsung, termasuk [/doa/singgah/](http://127.0.0.1:4173/doa/singgah/). Seluruh lafaz sudah ada di HTML.
 - `/kenangan/` menyimpan kartu pos di peramban saat anak menekan **Simpan kartu pos** pada tahap pulang.
 - `/pendamping/` memuat panduan, dalil, pengaturan belajar, pengelolaan paket luring dan reset.
-- Jenjang awal adalah SD kelas 1–3. PAUD memutar cerita secara otomatis bila peramban mengizinkan. SD kelas 4–6 membuka bacaan panjang dan menambahkan latihan urutan. Jenjang bisa diganti tanpa menghapus progres.
 
 ## Membaca doa bersama
 
@@ -51,7 +72,7 @@ Pilih jenjang di bagian atas layar. Halaman [Keluar rumah](http://127.0.0.1:4173
 | Jenjang | Cara menggunakan |
 |---|---|
 | [PAUD](docs/doa-paud.png) | Orang tua membacakan satu baris, lalu memberi waktu kepada anak untuk menirukan. Pilih **Berikutnya** atau **Sebelumnya** sesuai kebutuhan. **Ulangi** kembali ke awal. **Semua baris** menampilkan keseluruhan doa. |
-| [SD kelas 1–3](docs/doa-sd-awal.png) | Teks Latin berada tepat di bawah baris Arab yang sesuai. Baca bersama sebelum mencoba sendiri. |
+| [SD kelas 1–3](docs/doa-sd-awal.png) | Ketuk baris atau pilih nomornya dengan papan ketik. Sorotan membantu anak mengikuti teks Arab dan Latin yang berpasangan. Saat beralih ke PAUD, latihan dilanjutkan dari baris itu. |
 | [SD kelas 4–6](docs/doa-sd-lanjut.png) | Teks Arab dan Latin masing-masing menjadi paragraf utuh per bagian. Coba baca dengan **Sembunyikan Latin** lalu gunakan **Coba sendiri** untuk berlatih tanpa teks. |
 
 Pembagian baris hanya membantu mengikuti tulisan. Untuk pelafalan dan tempat berhenti saat membaca, ikuti bimbingan pengajar. Arti berlaku untuk satu bagian utuh dan muncul di akhir bagian pada latihan satu baris.

@@ -1,6 +1,7 @@
 ---
-import {Play, BookOpen, ArrowLeftRight, ChevronRight} from '@lucide/astro';
+import {Play, Compass, BookOpen, ArrowLeftRight, ChevronRight} from '@lucide/astro';
 import Layout from '../components/Layout.astro';
+import LevelText from '../components/LevelText.astro';
 import Diorama from '../components/Diorama.astro';
 ---
 <Layout title="Beranda" home>
@@ -12,13 +13,18 @@ import Diorama from '../components/Diorama.astro';
         </span>
         <span class="safar">Safarku<svg viewBox="0 0 300 26" aria-hidden="true"><path d="M4 21C78 0 235 -7 297 12Q302 17 293 18C209 9 99 14 6 26Q-1 26 4 21" fill="#ffc347"/></svg></span>
       </h1>
-      <p>Belajar adab dan doa safar <br/>sesuai Sunnah.</p>
+      <p><LevelText paud="Dengar cerita dan ikuti doa bersama Ayah atau Ibu." awal="Belajar adab dan doa safar sesuai Sunnah." lanjut="Pilih misi, pelajari doa safar, lalu urutkan perjalananmu."/></p>
     </div>
     <Diorama vehicle="kereta" home/>
     <div class="journey-actions">
       <div class="actions">
-        <a class="btn primary" href="/perjalanan/" id="start"><Play fill="currentColor" size={23}/><span>Mulai perjalanan</span></a>
-        <a class="btn" href="/doa/"><BookOpen size={26}/>Buka doa</a>
+        <a class="btn primary" href="/perjalanan/" id="start">
+          <img loading="lazy" src="/images/ikon/safar.webp" alt="" width="60" height="42"/>
+          <Play class="play" fill="currentColor" size={23} aria-hidden="true"/>
+          <Compass class="compass" size={27} aria-hidden="true"/>
+          <LevelText paud="Ayo jalan!" awal="Mulai perjalanan" lanjut="Mulai misi"/>
+        </a>
+        <a class="btn" href="/doa/"><BookOpen size={26} aria-hidden="true"/><LevelText paud="Baca doa" awal="Buka doa" lanjut="Latihan doa"/></a>
       </div>
       <a class="text-btn" id="choose" href="/perjalanan/" hidden>
         <span class="switch" aria-hidden="true">
@@ -56,7 +62,7 @@ import Diorama from '../components/Diorama.astro';
       poster.alt=vehicle==='kapal'?'Kapal berlayar melewati mercusuar di dalam koper kuning.':'Diorama koper kuning, '+vehicles[vehicle].name.toLowerCase()+' di antara perbukitan hijau.';
     }
     start.href=journey(vehicle,stage);
-    start.querySelector('span')!.textContent='Lanjutkan';
+    start.querySelector('[data-level-text]')!.replaceWith('Lanjutkan');
     const note=document.createElement('p');
     note.className='resume';
     note.textContent=vehicles[vehicle].name+' · '+stageTitle(vehicle,stages.find(s=>s.id===stage)!);
@@ -75,10 +81,16 @@ h1 span{width:fit-content;display:block;position:relative}
 .rays{position:absolute;width:.48em;right:-.46em;top:-.086em}
 .safar{color:var(--sea)}
 .safar svg{position:absolute;width:97%;height:.186em;bottom:-.072em;left:.025em}
-.hello p{margin-top:clamp(26px,4.1vh,48px);font-size:clamp(1.17rem,1.85vw,1.62rem);line-height:1.39;font-weight:680;letter-spacing:-.018em}
+.hello p{max-width:17em;text-wrap:balance;margin-top:clamp(26px,4.1vh,48px);font-size:clamp(1.17rem,1.85vw,1.62rem);line-height:1.39;font-weight:680;letter-spacing:-.018em}
 .journey-actions{grid-row:3;margin-top:clamp(25px,4vh,40px)}
 .actions{flex-wrap:nowrap;gap:clamp(12px,1.4vw,21px)}
 .actions .btn{white-space:nowrap;font-size:clamp(.94rem,1.46vw,1.24rem);min-height:clamp(58px,5vw,73px);padding-inline:clamp(16px,2vw,32px);border-radius:21px}
+#start img,#start :global(.compass),:global([data-mode="paud"]) #start :global(.play),:global([data-mode="lanjut"]) #start :global(.play){display:none}
+:global([data-mode="lanjut"]) #start :global(.compass){display:block}
+:global([data-mode="paud"]) #start img{display:block;width:clamp(42px,6vw,60px);height:auto}
+:global([data-mode="paud"]) #start{background:var(--honey);border-color:#d98a0a;color:var(--ink);padding-block:6px}
+:global([data-mode="paud"]) #start:not(:active){box-shadow:0 5px #bd7306}
+:global([data-mode="paud"]) #start:hover{background:#ffcf60}
 #choose{margin-top:14px;font-size:clamp(.89rem,1.32vw,1.01rem);gap:7px;min-height:54px}
 .switch{position:relative;flex:none;margin-right:7px}
 .switch img{width:54px;height:44px;object-fit:contain}
@@ -109,10 +121,7 @@ h1 span{width:fit-content;display:block;position:relative}
   .hello,.journey-actions{padding:0}
   h1{font-size:clamp(3.15rem,10vw,4.36rem);display:flex;gap:.175em;justify-content:center}
   .rays{left:-.41em;top:-.2em;transform:scaleX(-1)}
-  .hello p{font-size:1.03rem;margin-top:14px;line-height:1.36}
-  .hello p br{display:none}
-  .hello p br::after{content:' '}
-  .hello p{max-width:17em;margin-inline:auto}
+  .hello p{font-size:1.03rem;margin-top:14px;line-height:1.36;margin-inline:auto}
   .welcome :global(.diorama){width:min(96%,51vh,474px)}
   .flight{width:18%;left:78%;top:18%}
   .birds{display:none}
@@ -125,7 +134,6 @@ h1 span{width:fit-content;display:block;position:relative}
 @media(max-width:480px){
   .welcome{padding-top:22px;gap:6px}
   h1{font-size:12.1vw}
-  .hello p br{display:block}
   .hello p{font-size:1rem;margin-top:13px}
   .journey-actions{width:100%}
   .actions{gap:10px;justify-content:center}

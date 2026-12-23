@@ -26,6 +26,30 @@ function initReader(reader: HTMLElement) {
     return { phrase, block, pairs, whole, meaning: phrase.querySelector<HTMLElement>('.meaning')! };
   });
 
+  if (lines.length > 1) {
+    const markers = lines.map((line, i) => {
+      const marker = document.createElement('button');
+      marker.type = 'button';
+      marker.className = 'marker';
+      marker.textContent = String(i + 1);
+      marker.setAttribute('aria-label', 'Tandai baris ' + (i + 1));
+      marker.setAttribute('aria-pressed', String(i === 0));
+      line.append(marker);
+      line.onclick = (event) => {
+        if (state.mode === 'awal' && event.target !== marker && !window.getSelection()?.toString())
+          marker.click();
+      };
+      return marker;
+    });
+    markers.forEach((marker, i) => {
+      marker.onclick = () => {
+        markers[index].setAttribute('aria-pressed', 'false');
+        marker.setAttribute('aria-pressed', 'true');
+        index = i;
+      };
+    });
+  }
+
   const more = document.createElement('details');
   more.className = 'more';
   const summary = document.createElement('summary');
@@ -45,7 +69,10 @@ function initReader(reader: HTMLElement) {
     next.classList.toggle('again', last);
     next.querySelector('span')!.textContent = last ? 'Ulangi' : 'Berikutnya';
 
-    for (const [i, line] of lines.entries()) line.hidden = focus && i !== index;
+    for (const [i, line] of lines.entries()) {
+      line.hidden = focus && i !== index;
+      line.querySelector('.marker')?.setAttribute('aria-pressed', String(i === index));
+    }
     for (const { phrase, block, pairs, whole, meaning } of sections) {
       const joined = state.mode === 'lanjut';
       if (joined !== (block.firstElementChild === whole))
@@ -63,6 +90,7 @@ function initReader(reader: HTMLElement) {
     } else if (!folded && more.isConnected) {
       more.replaceWith(...phrases.slice(1));
     }
+    if (folded && more.contains(lines[index])) more.open = true;
   }
   showAll.onclick = () => {
     all = !all;

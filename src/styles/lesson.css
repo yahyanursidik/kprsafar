@@ -364,3 +364,104 @@ body:not([data-mode='paud']) .slope ~ .answers .answer svg {
     width: 88px;
   }
 }
+
+body[data-mode='paud'] .scene .question {
+  font: 800 clamp(1.3rem, 2vw, 1.6rem)/1.25 var(--heading);
+}
+body[data-mode='paud'] .answer .toy {
+  width: min(100%, 148px);
+}
+body[data-mode='paud'] .answer > svg {
+  width: 48px;
+  height: 48px;
+}
+body[data-mode='paud'] .answer {
+  background: #fffaf0;
+  border-color: #e6c77d;
+  box-shadow: 0 4px #ebd7ad;
+}
+body[data-mode='paud'] .answer:hover,
+body[data-mode='paud'] .answer.hint {
+  border-color: var(--sea);
+  background: #fff0bf;
+}
+body[data-mode='lanjut'] .answers {
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+body[data-mode='lanjut'] .answer {
+  flex-direction: row;
+  text-align: left;
+  justify-content: flex-start;
+  gap: 14px;
+  min-height: 66px;
+  border-radius: 14px;
+  padding: 8px 17px;
+}
+body[data-mode='lanjut'] .answer .toy {
+  width: 78px;
+  flex: none;
+}
+body[data-mode='lanjut'] .answer span {
+  display: block;
+}
+.reason {
+  border-bottom: 2px dashed var(--line);
+  padding: 6px 0 20px;
+  margin: 0 0 20px;
+}
+.reason h2 {
+  font-size: 1.22rem;
+  line-height: 1.24;
+}
+.reason button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 12px;
+  border: 2px solid var(--line);
+  background: #fffefa;
+  padding: 10px 14px;
+  width: 100%;
+  min-height: 56px;
+  border-radius: 14px;
+  margin-top: 11px;
+  font-size: 0.97rem;
+  line-height: 1.4;
+  font-weight: 750;
+}
+.reason b {
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  color: var(--sea);
+  background: #e4f6ea;
+}
+.reason button:hover:not(:disabled),
+.reason.solved [data-reason='yes'] {
+  background: #e4f6ea;
+  border-color: var(--sea);
+}
+.reason.solved [data-reason='yes'] b {
+  background: var(--sea);
+  color: white;
+}
+.reason.solved button {
+  cursor: default;
+}
+.reason button.retry {
+  background: #fff3cb;
+  border-color: #efbc51;
+}
+.reason p:not(:empty) {
+  margin-top: 14px;
+  font-weight: 740;
+  color: #824000;
+  scroll-margin: 20px;
+}
+.reason.solved p {
+  color: var(--sea);
+}

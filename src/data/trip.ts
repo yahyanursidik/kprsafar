@@ -1,15 +1,16 @@
 import lines from './narasi.json' with { type: 'json' };
 
 export const modes = {
-  paud: ['PAUD', 'Bersama Ayah dan Ibu'],
-  awal: ['SD Kelas 1–3', 'Aku ikut membaca'],
-  lanjut: ['SD Kelas 4–6', 'Aku belajar mandiri'],
+  paud: ['PAUD', 'Tunjuk gambar dan ikuti bacaan orang tua.'],
+  awal: ['SD Kelas 1–3', 'Baca rute, pilih jawaban, dan tandai baris doa yang sedang dibaca.'],
+  lanjut: ['SD Kelas 4–6', 'Pilih misi, jelaskan alasanmu, dan urutkan peristiwa saat pulang.'],
 } as const;
 
 export const vehicles = {
   kereta: {
     name: 'Kereta',
     route: 'Jembatan di atas sawah',
+    mission: 'Menunggu di peron',
     question: 'peron',
     label: 'Keselamatan',
     choices: ['Di tepi peron', 'Di belakang garis batas'],
@@ -20,6 +21,7 @@ export const vehicles = {
   mobil: {
     name: 'Mobil',
     route: 'Jalan kebun teh',
+    mission: 'Siap berkendara',
     question: 'sabuk',
     label: 'Keselamatan',
     choices: ['Sabuk pengaman', 'Topi'],
@@ -30,6 +32,7 @@ export const vehicles = {
   motor: {
     name: 'Motor',
     route: 'Rumah ke bukit',
+    mission: 'Lindungi kepala',
     question: 'helm',
     label: 'Keselamatan',
     choices: ['Topi', 'Helm'],
@@ -40,6 +43,7 @@ export const vehicles = {
   bus: {
     name: 'Bus',
     route: 'Terminal menuju lembah',
+    mission: 'Simpan tas',
     question: 'tas',
     label: 'Adab bersama',
     choices: ['Di tempat barang', 'Di tengah lorong'],
@@ -50,6 +54,7 @@ export const vehicles = {
   pesawat: {
     name: 'Pesawat',
     route: 'Terbang di atas bukit',
+    mission: 'Siap lepas landas',
     question: 'kabin',
     label: 'Di dalam pesawat',
     choices: ['Bantal leher', 'Sabuk pengaman'],
@@ -60,6 +65,7 @@ export const vehicles = {
   kapal: {
     name: 'Kapal laut',
     route: 'Dari pelabuhan ke laut',
+    mission: 'Kenali alat apung',
     question: 'pelampung',
     label: 'Di atas kapal',
     choices: ['Jaket pelampung', 'Jas hujan'],

@@ -41,4 +41,33 @@ const phrase=phrases[id];
   :global(body.kelas) .arabic{font-size:clamp(2.35rem,9cqi,4rem)}
   :global(body.kelas) .latin{font-size:clamp(1.25rem,5cqi,1.85rem)}
   .phrase:global(.highlight) .arabic{background:#ffefbc;text-decoration:underline 3px #db9a25;text-underline-offset:.3em}
+
+  .line :global(.marker){display:none}
+  :global([data-mode="awal"]) .line:has(:global(.marker)){
+    position:relative;
+    padding-inline:46px;
+  }
+  :global([data-mode="awal"]) .line :global(.marker){
+    display:grid;place-items:center;
+    position:absolute;left:10px;top:50%;transform:translateY(-50%);
+    border-radius:50%;width:32px;height:32px;
+    background:#e4f6ea;color:var(--sea);font-size:.92rem;font-weight:850;
+  }
+  :global([data-mode="awal"]) .line:has(:global(.marker[aria-pressed="true"])){
+    background:#fff3cf;
+    border-radius:17px;
+    border-color:transparent;
+  }
+  :global([data-mode="awal"]) .line :global(.marker[aria-pressed="true"]){
+    background:var(--honey);color:var(--ink)
+  }
+  :global([data-mode="awal"]) .line:has(:global(.marker)):hover{cursor:pointer;background:#fff6dc}
+  @container(max-width:420px){
+    :global([data-mode="awal"]) .line:has(:global(.marker)){padding-inline:6px}
+    :global([data-mode="awal"]) .line :global(.marker){
+      top:7px;left:6px;transform:none;
+      width:25px;height:25px;font-size:.81rem;
+    }
+    :global([data-mode="awal"]) .line:has(:global(.marker)) .arabic{padding-inline:18px}
+  }
 </style>

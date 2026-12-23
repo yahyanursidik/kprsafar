@@ -44,9 +44,20 @@ for (const mode of ['paud', 'awal', 'lanjut']) {
         await page.locator('[data-correct="no"]:visible').click();
         await expect(page.locator('.feedback:visible')).toHaveCount(1);
         await page.locator('[data-correct="yes"]:visible').click();
+        if (mode === 'lanjut') {
+          await expect(page.locator('.unit:visible .reason')).toBeVisible();
+          await expect(page.locator('.unit:visible .next, .unit:visible .downhill')).toBeHidden();
+          await page.locator('[data-reason=no]:visible').click();
+          await expect(page.locator('.unit:visible .reason [role=status]')).not.toBeEmpty();
+          await page.locator('[data-reason=yes]:visible').click();
+          await expect(page.locator('.unit:visible .reason.solved')).toBeVisible();
+        } else {
+          await expect(page.locator('.reason:visible')).toHaveCount(0);
+        }
         if (id === 'bukit') {
           await page.locator('.downhill').click();
           await page.locator('[data-correct="yes"]:visible').click();
+          if (mode === 'lanjut') await page.locator('[data-reason=yes]:visible').click();
           await expect(page.locator('.unit:visible .arabic')).toContainText('سُبْحَانَ');
         }
         await page.locator('.next:visible').click();
@@ -758,8 +769,127 @@ test('Latihan di kapal memakai baris yang sama dan tidak kehilangan jawaban saat
   await changeLevel(page, 'lanjut');
   await expect(page.locator('.arabic:visible')).toHaveCount(7);
   await changeLevel(page, 'awal');
+  await expect(page.getByRole('button', { name: 'Tandai baris 4', exact: true })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await page.locator('.more summary').click();
+  await expect(page.locator('.arabic:visible')).toHaveCount(3);
   await page.locator('.more summary').click();
   await page.locator('.sound').click();
   await expect(page.locator('.arabic:visible')).toHaveCount(24);
   await expect(page.locator('.next')).toBeVisible();
+});
+
+test('Beranda menyesuaikan ajakan, ikon dan tautan lanjut saat jenjang berubah', async ({ page }) => {
+  await page.goto('/');
+  const start = page.locator('#start');
+  for (const [level, action, icon, prayer] of [
+    ['paud', 'Ayo jalan!', 'img', 'Baca doa'],
+    ['lanjut', 'Mulai misi', '.compass', 'Latihan doa'],
+    ['awal', 'Mulai perjalanan', '.play', 'Buka doa'],
+  ]) {
+    await page.locator('.level').click();
+    await page.locator('.level-item[data-mode="' + level + '"]').click();
+    await expect(start).toHaveAccessibleName(action);
+    await expect(start.locator(icon)).toBeVisible();
+    await expect(start.locator('svg:visible, img:visible')).toHaveCount(1);
+    await expect(page.getByRole('link', { name: prayer })).toHaveAttribute('href', '/doa/');
+  }
+  await page.goto('/perjalanan/kapal/kendaraan/');
+  await page.locator('.brand').click();
+  await page.locator('.level').click();
+  await page.locator('.level-item[data-mode="paud"]').click();
+  await expect(start).toHaveAccessibleName('Lanjutkan');
+  await expect(start).toHaveAttribute('href', '/perjalanan/kapal/kendaraan/');
+});
+
+test('Jawaban baru aktif ketika skrip latihan siap menerima ketukan', async ({ page }) => {
+  const ready = Promise.withResolvers<void>();
+  await page.route('**/_astro/*.js', async (route) => {
+    await ready.promise;
+    await route.continue();
+  });
+  await page.goto('/perjalanan/kapal/kendaraan/', { waitUntil: 'commit' });
+  const raincoat = page.getByRole('button', { name: 'Jas hujan' });
+  try {
+    await expect(raincoat).toBeDisabled();
+  } finally {
+    ready.resolve();
+  }
+  await raincoat.click();
+  await expect(page.locator('.feedback')).toContainText('oranye');
+});
+
+test('Pilihan kendaraan langsung menyesuaikan jenjang dan mempertahankan rute', async ({ page }) => {
+  await page.goto('/perjalanan/');
+  const option = page.locator('[data-vehicle=bus]');
+  await option.click();
+  await expect(option).toHaveAccessibleDescription('Terminal menuju lembah');
+  await changeLevel(page, 'paud');
+  await expect(page.locator('h1')).toHaveText('Mau naik apa?');
+  await expect(page.locator('.option small:visible')).toHaveCount(0);
+  await expect(option).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('.diorama')).toHaveAttribute('data-model', 'bus');
+  await changeLevel(page, 'lanjut');
+  await expect(page.locator('h1')).toHaveText('Pilih misi perjalanan');
+  await expect(option).toHaveAccessibleDescription('Simpan tas');
+  await expect(page.locator('#board')).toHaveText('Naik bus');
+  await page.locator('#board').click();
+  await expect(page.locator('h1')).toHaveText('Peta misimu');
+  await expect(page.locator('.stop small:visible')).toHaveCount(6);
+  await page.locator('[data-id=kendaraan]').click();
+  await page.locator('[data-correct=yes]').click();
+  await expect(page.locator('.reason')).toBeVisible();
+  await expect(page.locator('.next')).toBeHidden();
+  await changeLevel(page, 'paud');
+  await expect(page.locator('.reason')).toBeHidden();
+  await expect(page.locator('.next')).toBeVisible();
+  await changeLevel(page, 'lanjut');
+  await page.locator('[data-reason=yes]').press('Enter');
+  await expect(page.locator('.next')).toBeVisible();
+  await changeLevel(page, 'awal');
+  await changeLevel(page, 'lanjut');
+  await expect(page.locator('.reason.solved')).toBeVisible();
+  await page.locator('.back').click();
+  await expect(page.locator('.trail-status')).toHaveText('1 dari 6 tahap sudah dibuka');
+  await changeLevel(page, 'awal');
+  await expect(page.locator('.trail-status')).toBeHidden();
+});
+
+test('Tandai satu baris dari teks atau keyboard dan ikuti barisnya di PAUD', async ({ page }) => {
+  await page.goto('/doa/keluar/');
+  await page.locator('.latin').nth(1).click();
+  const current = page.locator('.marker[aria-pressed=true]');
+  await expect(current).toHaveText('2');
+  await page.locator('.marker').nth(2).press('Space');
+  await expect(current).toHaveText('3');
+  await page.locator('#latin').click();
+  await changeLevel(page, 'paud');
+  await expect(page.locator('.marker:visible')).toHaveCount(0);
+  await expect(page.locator('.position')).toHaveText('Baris 3 dari 4');
+  await page.locator('.forward').click();
+  await changeLevel(page, 'awal');
+  await expect(current).toHaveText('4');
+  await expect(page.locator('.latin:visible')).toHaveCount(0);
+});
+
+test('Pilihan dan tombol naik muat di layar kecil pada semua jenjang', async ({ page }) => {
+  await page.goto('/perjalanan/');
+  for (const level of ['paud', 'awal', 'lanjut'] as const) {
+    await changeLevel(page, level);
+    for (const [width, height] of [
+      [320, 568],
+      [360, 740],
+      [390, 844],
+      [768, 1024],
+      [820, 680],
+      [1180, 683],
+      [1440, 900],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await checkWidth(page);
+      await expect(page.locator('#board'), level + ' pada ' + width).toBeInViewport({ ratio: 1 });
+    }
+  }
 });

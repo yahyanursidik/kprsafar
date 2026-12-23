@@ -1,5 +1,6 @@
 ---
 import Layout from '../components/Layout.astro';
+import LevelText from '../components/LevelText.astro';
 import Audio from '../components/Audio.astro';
 import { ArrowRight, ChevronLeft, Map } from '@lucide/astro';
 import { vehicles, routes, journey, lines } from '../data/trip';
@@ -10,7 +11,7 @@ import { vehicles, routes, journey, lines } from '../data/trip';
     <div class="page-head">
       <h1>Koper kenangan</h1>
       <p class="welcome-back" hidden>{lines.selesai} <Audio id="selesai" label="Dengar cerita"/></p>
-      <p id="prompt" hidden>Apa yang kamu ingat dari perjalanan ini? Ceritakan kepada keluarga, yuk!</p>
+      <p id="prompt" hidden><LevelText paud="Tunjuk kendaraan yang tadi kamu naiki." awal="Ceritakan satu doa yang kamu ingat selama perjalanan." lanjut="Pilih satu rute. Jelaskan adab yang kamu praktikkan dan kapan kamu membaca doa safar."/></p>
     </div>
     <div id="empty" class="center">
       <img src="/images/kereta.webp" width="1600" height="1396" alt=""/>

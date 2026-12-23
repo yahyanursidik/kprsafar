@@ -6,15 +6,30 @@ Cakupan pemeriksaan adalah versi pengembangan lokal. Pengujian antarmuka memakai
 
 | Pemeriksaan | Hasil |
 |---|---|
-| Astro check | PASS. 40 berkas, tanpa galat, peringatan, atau petunjuk. |
+| Astro check | PASS. 42 berkas, tanpa galat, peringatan, atau petunjuk. |
 | Node test | PASS. 13 tes mencakup pembagian baris Arab dan Latin, pembukaan koper, empat lintasan darat, lepas landas dan pendaratan, gelombang, arah pelayaran, tangga di kapal, pergantian diorama, rangkaian pulang, validasi penanda audio dan ketersediaan aset. |
 | Build | PASS. 53 halaman statis. Vite memperingatkan ukuran modul 3D opsional sebesar 649.627 byte sebelum kompresi jaringan. |
-| Chromium | PASS. 45 skenario tanpa galat skrip atau galat konsol. |
-| Beranda | PASS. 271.820 byte menurut Resource Timing lokal pada kunjungan awal. Model 3D dan audio belum dimuat pada tahap ini. |
-| Paket luring | PASS. Manifest mencatat 212 berkas, 13.365.051 byte. Saat luring, poster koper tertutup, koper dan halte 3D memberi respons 200. Dua gambar pilihan bus berhasil dibuka. Model pesawat, bandara dan animasi sabuk memberi respons 200. Potongan narasi pembuka, bus dan efek gesper memberi respons 206. Model kapal dan pelabuhan, animasi jaket pelampung dan klakson tersedia luring. Potongan suara ombak memberi respons 206. Latihan di kabin pesawat dan kapal tetap bisa dimainkan. |
+| Chromium | PASS. 50 skenario tanpa galat skrip atau galat konsol. Sepuluh di antaranya juga lulus pada server Workers lokal. |
+| Beranda | PASS. 272.544 byte menurut Resource Timing lokal pada kunjungan awal. Model 3D dan audio belum dimuat pada tahap ini. |
+| Paket luring | PASS. Manifest mencatat 212 berkas, 13.501.237 byte. Saat luring, poster koper tertutup, koper dan halte 3D memberi respons 200. Dua gambar pilihan bus berhasil dibuka. Model pesawat, bandara dan animasi sabuk memberi respons 200. Potongan narasi pembuka, bus dan efek gesper memberi respons 206. Model kapal dan pelabuhan, animasi jaket pelampung dan klakson tersedia luring. Potongan suara ombak memberi respons 206. Latihan di kabin pesawat dan kapal tetap bisa dimainkan. |
 | Audio | PASS. Seluruh 42 MP3 (31 narasi dan 11 efek) dapat didekode, cocok dengan durasi WAV dalam batas bantalan enkoder, dan identik dengan berkas di paket aplikasi. |
 
 Bukti yang dapat dijalankan ulang ada di [tes browser](../tests/app.spec.ts) dan [tes data](../tests/content.test.ts). Tampilan [desktop](beranda.png) dan [ponsel](ponsel.png) direkam pada lebar 1440 dan 390 piksel.
+
+## Pemeriksaan Workers lokal
+
+- Instalasi bersih dengan Node 24.22.1 dan npm 10.9.2 sesuai log Workers Builds menghasilkan versi paket yang sama dengan build pengembangan. `npm run check:cloudflare` menyelesaikan build dan simulasi deploy tanpa unggahan.
+- Uji dengan direktori `dist/` kosong menghasilkan galat yang menyebut `dist/index.html`. Proses berhenti sebelum menulis manifest.
+- Server `wrangler dev --local` menyajikan 212 URL dari manifest, termasuk 53 halaman, ditambah `/paket.json` dan `/sw.js`. Semua 214 respons berstatus 200, tanpa pengalihan. Isi tiap respons sama dengan berkas lokal di `dist/`.
+- Server lokal mengirim seluruh MP3 saat diminta sebagian. Chromium tetap memutar narasi. Setelah paket diunduh, service worker mengirim potongan audio dengan status 206 saat luring.
+
+## Kegiatan menurut jenjang
+
+- [PAUD](jenjang-paud.png) memakai tombol koper, enam gambar besar, peta bergambar, pertanyaan singkat dan panduan orang tua.
+- [SD kelas 1–3](jenjang-sd-awal.png) menampilkan nama rute. Anak dapat mengetuk satu baris atau memilih nomornya dengan papan ketik untuk menyorot teks Arab dan Latin.
+- [SD kelas 4–6](jenjang-sd-lanjut.png) menampilkan misi per kendaraan, tugas per tahap dan jumlah tahap yang sudah dibuka. Sepuluh situasi di enam rute melatih alasan dan penerapan. Jawaban keliru memunculkan petunjuk. Anak perlu menjawab pertanyaan lanjutan sebelum meneruskan latihan.
+- Pergantian jenjang mempertahankan kendaraan terpilih, baris bacaan, jawaban latihan dan tautan untuk melanjutkan perjalanan. Uji pemuatan skrip yang ditunda memeriksa kesiapan tombol jawaban.
+- Pada halaman pemilihan kendaraan, tombol naik terlihat penuh pada sepuluh ukuran layar dari 320 × 568 sampai 1440 × 900 untuk tiap jenjang, dengan animasi aktif dan gerak dikurangi.
 
 ## Latihan doa menurut jenjang
 
@@ -62,14 +77,14 @@ Empat seruan diganti di naskah dan klip. Narasi kereta dan pesawat memakai “Ma
 
 | Tindakan | Hasil yang diperiksa |
 |---|---|
-| Beranda, jenjang, Mulai perjalanan | Pilihan PAUD, SD 1–3 dan SD 4–6 diterapkan. Escape menutup dialog. Engsel membuka koper dan miniatur muncul sebelum kereta berangkat. |
+| Beranda dan jenjang | Ayo jalan!, Mulai perjalanan dan Mulai misi mengarah ke enam kendaraan. Escape menutup dialog. Engsel membuka koper dan miniatur muncul sebelum kereta berangkat. |
 | Pilih kereta, mobil, motor, bus, pesawat dan kapal laut | Tombol naik berubah sesuai kendaraan dan membuka peta dengan enam tahap. Saat unduhan mobil ditunda dan pengguna beralih dari motor ke bus, satu kanvas menampilkan bus hingga unduhan mobil selesai. |
 | Jeda gerak, Putar koper, Lanjut gerak, Ulangi gerak | Kamera dapat diputar saat kendaraan dijeda. Setelah dilanjutkan, kendaraan bergerak hingga berhenti. Ulangi gerak pada layar pilihan membuka koper dari awal. |
 | Naik bus, Matikan suara, Dengar cerita | Peta memulai narasi bus. Ketukan tombol suara menghentikannya. Tombol Dengar cerita dapat memulainya kembali. |
 | Kurangi gerak dan suara nonaktif | Memilih mobil mengubah poster tanpa meminta model atau klip. Tombol Naik mobil tetap membuka peta. |
 | Ketuk tahap, kembali ke peta, ganti kendaraan | Tahap dapat dipilih langsung. Tanda tahap aktif mengikuti kunjungan terakhir. |
 | Buka pintu, Coba sendiri, Buka bacaan | Bacaan tampil, tersembunyi dan tersedia kembali. Ikon buku dan status `aria-expanded` mengikuti perubahan. |
-| Pilihan keliru dan pilihan benar | Lampu menyertai petunjuk. Centang menyertai jawaban benar dan tombol lanjut. |
+| Pilihan keliru dan pilihan benar | Lampu menyertai petunjuk. Jawaban benar menampilkan centang. SD 4–6 mendapat pertanyaan kedua sebelum tombol lanjut muncul. |
 | Menanjak lalu menurun | Pertanyaan dan arah berubah. Jawaban menurun membuka tasbih. |
 | Singgah dan tujuan | Latihan meminta perlindungan dan menjaga kebersihan dapat diselesaikan. |
 | Pulang dan kartu pos | Delapan bagian tampil. SD 4–6 mengurutkan empat situasi. Kartu kapal, pesawat dan kendaraan darat tersimpan dan tautan peta berfungsi. Semua 18 kombinasi rute dan jenjang berhasil. |
@@ -121,7 +136,7 @@ Empat seruan diganti di naskah dan klip. Narasi kereta dan pesawat memakai “Ma
 | R-10 | PASS. Teks berada pada bidang solid. |
 | R-12 | PASS. Bayangan menempatkan koper di atas permukaan. Tepi bawah tombol menandai bagian yang dapat ditekan. |
 | R-13 | PASS. Tidak ada efek cahaya dekoratif berulang. |
-| R-14 | PASS. Enam kendaraan tampil dalam tiga baris berpasangan. Pada layar pendek, gambar dan nama tampil berdampingan. Pada 320 × 568, kontrol 3D berada di sebelah koper. |
+| R-14 | PASS. PAUD menampilkan tiga gambar per baris. SD 1–3 menampilkan dua rute per baris. SD 4–6 menampilkan daftar misi di desktop dan dua misi per baris di ponsel. Pada 320 × 568, kontrol 3D berada di sebelah koper. |
 | R-19 | PASS. Gerak mengikuti pembukaan, lereng, pelayaran, penerbangan, dan tindakan yang dipilih anak. Gerak ilustrasi berhenti setelah satu putaran. Tombol jeda dan ulang kendaraan tersedia. Saat diam, render berhenti. |
 | R-22 | PASS. Ilustrasi dibuat di Blender dengan bahan dan pencahayaan model koper. Gambar peron dan bus mempertahankan sudut pandang saat posisi benda berubah. |
 

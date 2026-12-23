@@ -1,11 +1,11 @@
 ---
 import { BookOpen, ChevronLeft, ChevronRight, List, RotateCcw } from '@lucide/astro';
-import type { Phrase as PhraseId } from '../data/prayers';
+import { readingLines, type Phrase as PhraseId } from '../data/prayers';
 import Phrase from './Phrase.astro';
 import ReadingGuide from './ReadingGuide.astro';
 const {order,collapsible=false}=Astro.props as {order:readonly PhraseId[];collapsible?:boolean};
 ---
-<ReadingGuide/>
+<ReadingGuide multiple={order.length>1 || readingLines(order[0]).length>1}/>
 <div class="reader" data-collapsible={collapsible || undefined}>
   <div class="guide" hidden>
     <span class="position" role="status" aria-atomic="true"></span>

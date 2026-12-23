@@ -1,5 +1,7 @@
 ---
 import {ChevronLeft, ChevronRight, DoorOpen, Map, BookOpen, Image, Lightbulb, CircleCheck, RotateCcw} from '@lucide/astro';
+import LevelText from '../../../components/LevelText.astro';
+import {exercises} from '../../../data/lessons';
 import Layout from '../../../components/Layout.astro';
 import Diorama from '../../../components/Diorama.astro';
 import Reading from '../../../components/Reading.astro';
@@ -19,12 +21,12 @@ const vehicle=vehicles[v];
 const title=stageTitle(v, stages[index]);
 const slopes=v==='pesawat'?flight:v==='kapal'?deck:activities;
 const steps={
-  rumah:[{reading:'keluar',task:null}],
-  kendaraan:[{reading:'safar',task:vehicle}],
-  bukit:[{reading:'naik',task:slopes.naik},{reading:'turun',task:slopes.turun}],
-  singgah:[{reading:'singgah',task:activities.singgah}],
-  tujuan:[{reading:null,task:activities.tujuan}],
-  pulang:[{reading:'pulang',task:null}]
+  rumah:[{reading:'keluar',task:null,exercise:null}],
+  kendaraan:[{reading:'safar',task:vehicle,exercise:exercises[v]}],
+  bukit:[{reading:'naik',task:slopes.naik,exercise:exercises.naik},{reading:'turun',task:slopes.turun,exercise:exercises.turun}],
+  singgah:[{reading:'singgah',task:activities.singgah,exercise:exercises.singgah}],
+  tujuan:[{reading:null,task:activities.tujuan,exercise:exercises.tujuan}],
+  pulang:[{reading:'pulang',task:null,exercise:null}]
 } as const;
 const units=steps[stage];
 ---
@@ -42,20 +44,20 @@ const units=steps[stage];
       </div>
       <div class="sheet scene">
         <h1>{title}</h1>
-        {units.map(({reading,task},i)=>{
+        {units.map(({reading,task,exercise},i)=>{
           const id=reading as Prayer;
           const entry=reading?prayers[reading]:null;
           const narration=task?task.question:entry!.narration;
           const hill=stage==='bukit';
           return <section class="unit" data-narration={narration} data-direction={hill?id:undefined} hidden={i!==0}>
-            {task && <div class="tag">{task.label}</div>}
+            {task && <div class="tag"><LevelText paud="Tunjuk gambarnya" awal={task.label} lanjut={hill?'1. Pilih bacaan':'1. Tentukan pilihanmu'}/></div>}
             {hill && <div class="slope"><PrayerIcon id={id} flying={v==='pesawat'} stairs={v==='kapal'}/></div>}
-            <p class="question">{lines[narration]}</p>
+            <p class="question">{exercise ? <LevelText paud={exercise.point} awal={lines[narration]} lanjut={exercise.scenario}/> : lines[narration]}</p>
             {stage==='pulang' && <p>Setelah doa safar, lanjutkan dengan tambahan saat kembali.</p>}
             <Audio id={narration}/>
             {task ? <>
               <div class="answers" data-hint={task.hint} data-answer={task.answer}>
-                {task.choices.map((choice,k)=><button class="answer" data-correct={k===task.correct?'yes':'no'}>
+                {task.choices.map((choice,k)=><button class="answer" disabled data-correct={k===task.correct?'yes':'no'}>
                   <ChoiceImage text={choice} vehicle={v}/><span>{choice}</span>
                 </button>)}
               </div>
@@ -63,8 +65,17 @@ const units=steps[stage];
                 <Lightbulb aria-hidden="true"/><CircleCheck aria-hidden="true"/><span role="status"></span>
                 <button type="button" class="replay" aria-label="Ulangi" hidden><RotateCcw size={19} aria-hidden="true"/></button>
               </div>
-            </> : stage==='rumah' && <button class="btn primary open-door"><DoorOpen/>Buka pintu</button>}
+            </> : stage==='rumah' && <button class="btn primary open-door" disabled><DoorOpen/>Buka pintu</button>}
             <div class="after" hidden={!!task||stage==='rumah'}>
+              {exercise && <section class="reason" hidden data-clue={exercise.clue} data-explain={exercise.explain}>
+                <h2>2. {exercise.followUp}</h2>
+                {exercise.choices.map((text,n)=>
+                  <button type="button" data-reason={n===exercise.correct?'yes':'no'}>
+                    <b aria-hidden="true">{n===0?'A':'B'}</b>
+                    <span>{text}</span>
+                  </button>)}
+                <p role="status"></p>
+              </section>}
               {entry && <>
                 {stage==='kendaraan' && <div class="boarding"><p>{lines.berangkat}</p><Audio id="berangkat" label="Dengar cerita"/></div>}
                 <div class="lesson-text" id={'bacaan-'+i}>

@@ -23,6 +23,13 @@ const ordering = lesson.querySelector<HTMLElement>('.ordering');
 const messages = lesson.querySelector<HTMLElement>('.sort-message');
 function activeMode() {
   const solo = state.mode === 'lanjut';
+  for (const unit of units) {
+    const reason = unit.querySelector<HTMLElement>('.reason');
+    if (!reason) continue;
+    reason.hidden = !solo;
+    unit.querySelector<HTMLElement>('.next, .downhill')!.hidden =
+      solo && !reason.classList.contains('solved');
+  }
   if (ordering && finish) {
     ordering.hidden = !solo;
     finish.hidden = solo && done < order.length;
@@ -58,6 +65,14 @@ function start() {
   if (state.mode === 'paud') play(id, true);
   if (stage === 'bukit') tellScene(current.dataset.direction!);
 }
+let lastLevel = state.mode;
+document.addEventListener('safar:settings', () => {
+  if (lastLevel === state.mode) return;
+  lastLevel = state.mode;
+  if (state.mode === 'paud' && current.querySelector<HTMLElement>('.after')?.hidden) {
+    play(current.dataset.narration!, true);
+  }
+});
 function focus(node: HTMLElement) {
   node.tabIndex = -1;
   node.focus({ preventScroll: true });
@@ -113,8 +128,29 @@ for (const unit of units) {
         result.hidden = false;
         demonstrate();
         focus(feedback!);
+        if (reason && !reason.hidden && reason.getBoundingClientRect().bottom > innerHeight) {
+          feedback!.scrollIntoView({ block: 'start' });
+        }
       }),
   );
+  const reason = unit.querySelector<HTMLElement>('.reason');
+  if (reason) {
+    const options = reason.querySelectorAll<HTMLButtonElement>('[data-reason]');
+    const message = reason.querySelector<HTMLElement>('[role=status]')!;
+    for (const option of options) {
+      option.onclick = () => {
+        const right = option.dataset.reason === 'yes';
+        react(option, right);
+        message.textContent = right ? reason.dataset.explain! : reason.dataset.clue!;
+        options.forEach((b) => b.classList.toggle('retry', !right && b === option));
+        if (!right) return;
+        reason.classList.add('solved');
+        options.forEach((b) => (b.disabled = true));
+        activeMode();
+        focus(message);
+      };
+    }
+  }
   const practice = unit.querySelector<HTMLButtonElement>('.try');
   if (practice)
     practice.onclick = () => {
@@ -124,6 +160,10 @@ for (const unit of units) {
       practice.querySelector('span')!.textContent = text.hidden ? 'Buka bacaan' : 'Coba sendiri';
       stop();
     };
+}
+// Static HTML can be visible while the browser is still downloading this module.
+for (const button of lesson.querySelectorAll<HTMLButtonElement>('.answer, .open-door')) {
+  button.disabled = false;
 }
 const down = lesson.querySelector<HTMLButtonElement>('.downhill');
 if (down)

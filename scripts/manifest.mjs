@@ -1,9 +1,15 @@
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
+import { relative, join, sep } from 'node:path';
+
 const files = (await readdir('dist', { recursive: true, withFileTypes: true }))
   .filter((entry) => entry.isFile() && !['sw.js', 'paket.json'].includes(entry.name))
-  .map((entry) => entry.parentPath.slice(4) + '/' + entry.name)
+  .map((entry) => '/' + relative('dist', join(entry.parentPath, entry.name)).split(sep).join('/'))
   .sort();
+// An adapter can move static files into a subdirectory. Never ship an empty offline package.
+for (const path of ['/index.html', '/perjalanan/index.html', '/audio/mulai.mp3', '/models/koper.glb']) {
+  if (!files.includes(path)) throw Error('Hasil build statis tidak lengkap. Periksa dist' + path);
+}
 const hash = createHash('sha256');
 const urls = [];
 let bytes = 0;
