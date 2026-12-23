@@ -1,0 +1,110 @@
+---
+import { ChevronLeft, ChevronRight, Eye, EyeOff, Presentation, Volume2 } from '@lucide/astro';
+import {prayers, sources, prayerIds, reviewedAudio, type Prayer} from '../../data/prayers';
+import Layout from '../../components/Layout.astro';
+import Reading from '../../components/Reading.astro';
+import Audio from '../../components/Audio.astro';
+import Practice from '../../components/Practice.astro';
+export const getStaticPaths=()=>prayerIds.map(id=>({params:{id}}));
+const id=Astro.params.id as Prayer;
+const entry=prayers[id];
+const source=sources[entry.source];
+const next=prayerIds[prayerIds.indexOf(id)+1];
+const recording=reviewedAudio[id];
+---
+<Layout title={entry.name} reading>
+  <article class="wrap page prayer">
+    <div class="row top">
+      <a class="back" href="/doa/"><ChevronLeft/>Semua doa</a>
+      <button class="text-btn" id="classroom"><Presentation aria-hidden="true"/><span>Mode kelas</span></button>
+    </div>
+    <h1>{entry.name}</h1>
+    <p class="sub">{entry.note}</p>
+    <div class="row controls">
+      <Audio id={entry.narration} label="Dengar cerita"/>
+      <button class="text-btn" id="latin"><EyeOff/><Eye/><span>Sembunyikan Latin</span></button>
+      <Practice controls="text"/>
+    </div>
+    {recording && <button class="btn primary" id="recitation" data-track={JSON.stringify(recording)}><Volume2/><span>Dengar bacaan</span></button>}
+    <div class="sheet">
+      <p class="practice-title" hidden>Ingat bacaannya? Coba ucapkan bersama pendamping, lalu buka kembali untuk mencocokkan.</p>
+      <div id="text">
+        <Reading order={entry.order}/>
+      </div>
+    </div>
+    <div class="reference">
+      <a href={source.url} target="_blank" rel="noopener noreferrer">{source.name}</a>
+      {!recording && <p>Dengar cerita memutar narasi bahasa Indonesia. Bacaan Arab dipandu pendamping.</p>}
+      <p class="extra">Naskah draf. Tulisan Latin membantu saat belajar. Periksa pelafalan bersama pengajar.</p>
+    </div>
+    <div class="actions extra">
+      {next?<a class="btn" href={'/doa/'+next+'/'}>{prayers[next].name}<ChevronRight/></a>:<a class="btn" href="/doa/">Kembali ke daftar doa</a>}
+    </div>
+  </article>
+</Layout>
+<script>
+  import {state,save} from '../../lib/state';
+  import {play,stop} from '../../lib/audio';
+  const latin=document.querySelector<HTMLButtonElement>('#latin')!;
+  const classroom=document.querySelector<HTMLButtonElement>('#classroom')!;
+  const practice=document.querySelector<HTMLButtonElement>('#practice')!;
+  const block=document.querySelector<HTMLElement>('#text')!;
+  const prompt=document.querySelector<HTMLElement>('.practice-title')!;
+  const recording=document.querySelector<HTMLButtonElement>('#recitation');
+  function refresh() {
+    latin.querySelector('span')!.textContent=state.latin?'Sembunyikan Latin':'Tampilkan Latin';
+    classroom.querySelector('span')!.textContent=state.classroom?'Keluar mode kelas':'Mode kelas';
+    classroom.setAttribute('aria-pressed',String(state.classroom));
+  }
+  refresh();
+  document.addEventListener('safar:settings',refresh);
+  classroom.onclick=()=>save({classroom:!state.classroom});
+  latin.onclick=()=>save({latin:!state.latin});
+  practice.onclick=()=>{
+    stop();
+    block.hidden=!block.hidden;
+    practice.setAttribute('aria-expanded',String(!block.hidden));
+    prompt.hidden=!block.hidden;
+    practice.querySelector('span')!.textContent=block.hidden?'Buka bacaan':'Coba sendiri';
+    latin.hidden=block.hidden;
+    if (recording)recording.hidden=block.hidden;
+  };
+  if(recording){
+    const {src,cues}=JSON.parse(recording.dataset.track!);
+    const phrases=block.querySelectorAll<HTMLElement>('[data-phrase]');
+    const mark=(ms:number)=>phrases.forEach((el,i)=>{
+      const hit=ms>=cues[i].startMs && ms<cues[i].endMs;
+      if (hit && !el.classList.contains('highlight'))el.scrollIntoView({block:'nearest'});
+      el.classList.toggle('highlight',hit);
+    });
+    recording.onclick=()=>{
+      block.querySelector<HTMLButtonElement>('.one .show-all')?.click();
+      play(src,false,mark);
+    };
+    document.addEventListener('safar:audio',e=>{
+      const {active,playing}=(e as CustomEvent).detail;
+      recording.querySelector('span')!.textContent=active===src&&playing?'Jeda':'Dengar bacaan';
+      if(active!==src)mark(-1);
+    });
+  }
+</script>
+<style>
+.prayer{max-width:910px}
+.top{margin-bottom:18px;gap:6px}
+.controls{margin:13px 0 8px;justify-content:flex-start;gap:6px 26px}
+.sheet{margin:20px 0 24px}
+.reference,.reference p{font-size:.92rem;color:var(--muted)}
+.reference a{font-weight:850}
+.reference p{margin-top:7px}
+.actions{margin-top:22px}
+:global(.hide-latin) #latin svg:first-child,:global(body:not(.hide-latin)) #latin svg:nth-child(2){display:none}
+:global(.kelas) .prayer{max-width:1280px}
+@media(max-width:625px){
+  .controls{gap:4px;align-items:flex-start}
+  .controls :global(.text-btn){flex:1;flex-direction:column;gap:5px;font-size:.83rem;line-height:1.23;text-wrap:balance;padding:6px 0}
+  .controls :global(.text-btn svg){width:24px;height:24px}
+  .controls :global(.audio-error){order:1;width:100%}
+  .sheet{margin-top:14px}
+}
+@media(max-width:480px){.top .text-btn,.back{font-size:.82rem;gap:5px}}
+</style>

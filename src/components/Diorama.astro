@@ -1,0 +1,130 @@
+---
+import { Rotate3d, RotateCcw, Pause, Play } from '@lucide/astro';
+import { setting, vehicles, type Vehicle, type Stage } from '../data/trip';
+interface Props { vehicle: Vehicle; home?:boolean; picker?:boolean; stage?:Stage }
+const {vehicle,home,stage,picker}=Astro.props;
+const backdrop=setting(vehicle,stage);
+const descriptions:Record<string,string>={
+  rumah:'Pintu rumah berwarna hijau dan koper di teras.',
+  singgah:'Penginapan keluarga dengan kunci besar di samping pintu.',
+  tujuan:'Bungkus bekal di atas meja dan tempat sampah di sampingnya.',
+  peron:'Kereta di stasiun dengan garis kuning pembatas di peron.',
+  kebun:'Mobil hijau dan sabuk pengaman sebelum berangkat.',
+  halaman:'Motor terparkir. Helm ada di atas jok.',
+  terminal:'Bus berhenti di terminal. Tas masih di depan bus.',
+  bandara:'Pesawat penumpang bermesin jet di landasan, di samping menara bandara.',
+  pelabuhan:'Kapal penumpang bersandar di dermaga dekat mercusuar merah putih.'
+};
+---
+<figure class="diorama" data-model={vehicle} data-stage={stage} data-home={home} data-picker={picker}>
+  <div class="model">
+    <img class="poster" src={'/images/'+(picker?'tertutup':backdrop||vehicle)+'.webp'} width="1600" height="1396" fetchpriority="high"
+      alt={'Diorama koper kuning. '+(backdrop?descriptions[backdrop]:vehicle==='kapal'?'Kapal laut berlayar melewati mercusuar dan dermaga.':vehicles[vehicle].name+' di antara perbukitan hijau dan rumah beratap merah.')}/>
+  </div>
+  <figcaption>
+    {!home && !backdrop && <button class="motion" hidden>
+      <Pause class="pause" size={19}/><Play class="play" size={19}/><RotateCcw class="again" size={19}/>
+      <span>Jeda gerak</span>
+    </button>}
+    <button class="turn"><Rotate3d size={24}/><span>Putar koper</span></button>
+    <button class="reset" hidden><RotateCcw size={19}/>Atur ulang</button>
+    <span class="info" role="status" hidden></span>
+  </figcaption>
+</figure>
+<script>
+  import {reduced} from '../lib/state';
+  import {vehicles, type Vehicle} from '../data/trip';
+  const fig=document.querySelector<HTMLElement>('.diorama')!;
+  const turn=fig.querySelector<HTMLButtonElement>('.turn')!;
+  const model=fig.querySelector<HTMLElement>('.model')!;
+  const reset=fig.querySelector<HTMLButtonElement>('.reset')!;
+  const message=fig.querySelector<HTMLElement>('.info')!;
+  const poster=fig.querySelector<HTMLImageElement>('.poster')!;
+  const toggle=fig.querySelector<HTMLButtonElement>('.motion');
+  const picker=fig.hasAttribute('data-picker');
+  const chosen=()=>fig.dataset.model as Vehicle;
+  let app:Awaited<ReturnType<typeof import('../lib/scene').init>>|undefined;
+  let busy=false;
+  function still(){
+    if(picker)poster.src='/images/'+chosen()+'.webp';
+  }
+  if(toggle){
+    toggle.onclick=()=>app?.toggle();
+    fig.addEventListener('safar:phase',()=>{
+      const phase=fig.dataset.phase;
+      toggle.querySelector('span')!.textContent=phase==='idle'?'Ulangi gerak':phase==='paused'?'Lanjut gerak':'Jeda gerak';
+    });
+  }
+  function fallback(){
+    still();
+    app?.dispose();
+    app=undefined;
+    if(toggle)toggle.hidden=true;
+    model.classList.remove('interactive');
+    turn.hidden=reset.hidden=true;
+    message.hidden=false;
+    message.textContent='Tampilan gambar aktif. 3D tidak tersedia di perangkat ini.';
+  }
+  async function begin(spin=false){
+    if (busy || reduced()) return;
+    if (!app) {
+      busy=true;
+      turn.setAttribute('aria-busy','true');
+      turn.querySelector('span')!.textContent='Membuka 3D…';
+      try {
+        app=await (await import('../lib/scene')).init(fig,fallback);
+        if(reduced()){app.dispose();app=undefined;}
+        if(app && picker && fig.dataset.route!==chosen()) await app.select(chosen());
+        if(toggle)toggle.hidden=!app;
+        else reset.hidden=!app;
+        turn.querySelector('span')!.textContent='Putar koper';
+        turn.removeAttribute('aria-busy');
+      } catch { fallback() }
+      busy=false;
+    }
+    if(spin)app?.rotate();
+  }
+  turn.onclick=()=>begin(true);
+  model.onclick=()=>{if(!app && message.hidden)begin(true)};
+  reset.onclick=()=>app?.reset();
+  if (picker) fig.addEventListener('safar:vehicle',()=>{
+    poster.alt=vehicles[chosen()].name+' di jalur '+vehicles[chosen()].route.toLowerCase()+' dalam koper kuning.';
+    if (reduced() || !message.hidden) still();
+    else app?.select(chosen()).catch(fallback);
+  });
+  function motion(){
+    fig.querySelector('figcaption')!.hidden=reduced();
+    model.classList.toggle('interactive', !reduced() && message.hidden);
+    if (reduced()){
+      still();
+      app?.dispose();app=undefined;reset.hidden=true;
+      if (toggle)toggle.hidden=true;
+    } else if(!fig.hasAttribute('data-home') && message.hidden)begin();
+  }
+  motion();
+  document.addEventListener('safar:settings',motion);
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change',motion);
+  window.addEventListener('pagehide',e=>{if(!e.persisted)app?.dispose()});
+</script>
+<style>
+.diorama{position:relative;width:100%;isolation:isolate;align-self:center;user-select:none}
+.model{position:relative;aspect-ratio:1600/1396}
+.model::before{position:absolute;content:"";width:88%;height:28%;bottom:4.2%;left:8.5%;border-radius:40%;z-index:-1;transform:translateY(var(--shadow-offset,var(--shadow-default,0%))) rotate(-8deg);background:#8b592946;filter:blur(clamp(9px,1.7vw,32px))}
+.model:has(.poster[src$="tertutup.webp"])::before{--shadow-default:-61%}
+.model.interactive{cursor:grab}
+.model.interactive:active{cursor:grabbing}
+.poster,.model :global(canvas){position:absolute;inset:0;width:100%;height:100%;object-fit:contain;touch-action:pan-y}
+.poster{pointer-events:none;filter:drop-shadow(0 8px 4px #8c5d2421)}
+.model:has(canvas) .poster{opacity:0}
+.motion :is(.again,.play),[data-phase=idle] .pause,[data-phase=paused] .pause{display:none}
+[data-phase=idle] .again,[data-phase=paused] .play{display:inline}
+figcaption{display:flex;gap:16px;align-items:center;justify-content:center;position:absolute;top:100%;width:100%;left:0}
+button{display:inline-flex;align-items:center;gap:8px;min-height:48px;font-weight:780;font-size:.9rem;color:#335d58}
+button:hover{text-decoration:underline;text-underline-offset:4px}
+.info{font-size:.85rem;text-align:center}
+@media(max-width:800px){
+  figcaption{position:relative;margin-top:-4px}
+  .diorama[data-picker] figcaption{width:min(92vw,360px);left:50%;transform:translateX(-50%)}
+  button{font-size:.83rem}
+}
+</style>

@@ -1,0 +1,8 @@
+---
+import {CirclePlay, CirclePause} from '@lucide/astro';
+import type {Narration} from '../data/trip';
+interface Props { id:Narration; label?:string }
+const {id, label='Dengar cerita'}=Astro.props;
+---
+<button class="text-btn listen" data-listen={id} data-label={label}><CirclePlay aria-hidden="true"/><CirclePause aria-hidden="true"/><span>{label}</span></button>
+<span class="audio-error" data-audio-error role="status" hidden>Suara belum bisa diputar. Coba putar lagi.</span>

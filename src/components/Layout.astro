@@ -1,0 +1,82 @@
+---
+import { House, Images, UsersRound, Volume2, VolumeX, GraduationCap, ChevronDown, Check, X } from '@lucide/astro';
+import {modes} from '../data/trip';
+import '@fontsource-variable/nunito-sans';
+import '@fontsource-variable/baloo-2';
+import '../styles/base.css';
+interface Props { title:string; home?:boolean; reading?:boolean }
+const {title,home=false, reading=false} = Astro.props;
+const path = Astro.url.pathname;
+const links = [
+  {name:'Beranda',link:'/',Icon:House},
+  {name:'Kenangan',link:'/kenangan/',Icon:Images},
+  {name:'Pendamping',link:'/pendamping/',Icon:UsersRound},
+];
+---
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="theme-color" content="#fff8e8"/>
+  <meta name="description" content="Jelajahi koper mini bersama keluarga. Belajar adab dan doa safar dengan kereta, mobil, motor, bus, pesawat, atau kapal laut."/>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml"/>
+  <title>{home ? 'Koper Safarku · Belajar adab dan doa safar' : title+' · Koper Safarku'}</title>
+</head>
+<body class:list={{home,reading}}>
+  <a href="#utama" class="skip">Langsung ke isi</a>
+  <header>
+    <div class="bar">
+      <a href="/" class="brand" aria-label="Koper Safarku, beranda">
+        <img src="/icon.svg" width="56" height="52" alt=""/>
+        <span>Koper <b>Safarku</b></span>
+      </a>
+      <nav aria-label="Menu utama">
+        {links.map(({name,link,Icon})=><a href={link} aria-current={path===link?'page':undefined}><Icon size={21}/>{name}</a>)}
+      </nav>
+      <div class="tools">
+        <button class="sound" aria-label="Matikan suara" title="Matikan suara" aria-pressed="true"><Volume2/><VolumeX/></button>
+        <button class="level" aria-haspopup="dialog" aria-controls="levels"><GraduationCap size={25}/><span>SD Kelas 1–3</span><ChevronDown size={19}/></button>
+      </div>
+    </div>
+  </header>
+  <main id="utama"><slot/></main>
+  <dialog id="levels" aria-labelledby="level-title">
+    <form method="dialog"><button class="round" aria-label="Tutup pilihan"><X/></button></form>
+    <h2 id="level-title">Pilih jenjang</h2>
+    {Object.entries(modes).map(([key,labels])=><button class="level-item" data-mode={key}><span>{labels[0]}<small>{labels[1]}</small></span><Check/></button>)}
+  </dialog>
+  <script>
+    import { modes, type Mode } from '../data/trip';
+    import { save, state, reduced } from '../lib/state';
+    import '../lib/audio';
+    const dialog = document.querySelector<HTMLDialogElement>('#levels')!;
+    const speaker = document.querySelector<HTMLButtonElement>('.sound')!;
+    const level = document.querySelector<HTMLButtonElement>('.level')!;
+    const choices = dialog.querySelectorAll<HTMLButtonElement>('.level-item');
+    const refresh = () => {
+      document.body.dataset.mode = state.mode;
+      document.body.classList.toggle('still',reduced());
+      document.body.classList.toggle('kelas',state.classroom);
+      document.body.classList.toggle('hide-latin',!state.latin);
+      speaker.setAttribute('aria-pressed',String(state.sound));
+      speaker.title = state.sound?'Matikan suara':'Nyalakan suara';
+      speaker.setAttribute('aria-label', speaker.title);
+      level.querySelector('span')!.textContent=modes[state.mode][0];
+      level.setAttribute('aria-label','Pilih jenjang, '+modes[state.mode][0]);
+      choices.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===state.mode)));
+    };
+    speaker.onclick = ()=>save({sound:!state.sound});
+    level.onclick = ()=>dialog.showModal();
+    choices.forEach(b=>b.onclick=()=>{save({mode:b.dataset.mode as Mode});dialog.close();});
+    dialog.onclick=e=>{
+      const r=dialog.getBoundingClientRect();
+      if(e.target===dialog && (e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom))dialog.close();
+    };
+    document.addEventListener('safar:settings',refresh);
+    matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', refresh);
+    window.addEventListener('pageshow',e=>{ if(e.persisted)location.reload() });
+    refresh();
+  </script>
+</body>
+</html>

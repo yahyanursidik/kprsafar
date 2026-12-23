@@ -1,0 +1,133 @@
+---
+import Layout from '../../components/Layout.astro';
+import Diorama from '../../components/Diorama.astro';
+import Audio from '../../components/Audio.astro';
+import {Check, ChevronLeft, ArrowRight} from '@lucide/astro';
+import {vehicles, routes, lines} from '../../data/trip';
+---
+<Layout title="Pilih kendaraan">
+  <section class="wrap page picker">
+    <div class="row"><a href="/" class="back"><ChevronLeft/>Beranda</a><Audio id="mulai" label="Dengar cerita"/></div>
+    <div class="preview">
+      <div class="page-head">
+        <h1>Pilih kendaraan</h1>
+        <p>{lines.mulai}</p>
+      </div>
+      <Diorama vehicle="kereta" picker/>
+      <div class="vehicles" role="group" aria-label="Kendaraan">
+        {routes.map(v=><button data-vehicle={v} class="option" aria-pressed="false" aria-label={vehicles[v].name} aria-describedby={'rute-'+v}>
+          <img src={'/images/pilih-'+v+'.webp'} width="512" height="340" alt=""/>
+          <span>{vehicles[v].name}</span><small id={'rute-'+v}>{vehicles[v].route}</small>
+          <Check aria-hidden="true"/>
+        </button>)}
+      </div>
+      <div class="go">
+        <button class="btn primary" id="board" disabled><span>Pilih kendaraan dulu</span><ArrowRight/></button>
+      </div>
+    </div>
+  </section>
+</Layout>
+<script>
+  import {type Vehicle, journey, vehicles} from '../../data/trip';
+  import {state} from '../../lib/state';
+  import {play} from '../../lib/audio';
+  const options=document.querySelectorAll<HTMLButtonElement>('.option');
+  const go=document.querySelector<HTMLButtonElement>('#board')!;
+  const fig=document.querySelector<HTMLElement>('.diorama')!;
+  let choice:Vehicle;
+  options.forEach(opt=>opt.onclick=()=>{
+    choice=opt.dataset.vehicle as Vehicle;
+    options.forEach(b=>b.setAttribute('aria-pressed',String(opt===b)));
+    go.disabled=false;
+    go.querySelector('span')!.textContent='Naik '+vehicles[choice].name.toLowerCase();
+    fig.dataset.model=choice;
+    fig.dispatchEvent(new Event('safar:vehicle'));
+    play(choice,true);
+  });
+  go.onclick=()=>{if(choice)location.assign(journey(choice))};
+  if(state.mode==='paud' || document.referrer===location.origin+'/')play('mulai',true);
+</script>
+<style>
+.picker{max-width:1220px;padding-top:4px}
+.preview{display:grid;grid-template-columns:minmax(0,1fr) minmax(390px,41%);column-gap:5%;align-items:center;margin-top:clamp(6px,1.5vh,20px)}
+.preview :global(.diorama){grid-column:1;grid-row:1/4;max-width:72svh;justify-self:center;align-self:center;margin-bottom:40px}
+.page-head{grid-column:2;margin:0 0 18px}
+.page-head h1{font-size:clamp(2rem,3.85vw,3rem);line-height:1}
+.page-head p{font-size:clamp(.92rem,1.55vw,1.08rem);line-height:1.36;margin-top:8px}
+.vehicles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.option{border:2px solid var(--line);border-radius:22px;box-shadow:0 4px #eee1c4;background:#fffefa;position:relative;padding:4px 5px 11px}
+.option:hover{border-color:#649c91;transform:translateY(-2px)}
+.option img{width:auto;height:clamp(54px,calc(28svh - 158px),100px);margin:auto;object-fit:contain;filter:drop-shadow(0px 7px 4px #7d4e292c)}
+.option span{display:block;font:800 1.32rem/1.15 var(--heading)}
+.option small{display:block;color:var(--muted);font-size:clamp(.74rem,1.12vw,.86rem);line-height:1.22}
+.option svg{position:absolute;right:8px;top:8px;border-radius:50%;background:var(--sea);color:white;display:none;padding:4px;width:26px;height:26px}
+.option[aria-pressed=true]{border-color:var(--sea);background:#e8f7eb;box-shadow:0 4px var(--sea),inset 0 0 0 1px var(--sea)}
+.option[aria-pressed=true] svg{display:block}
+.option[aria-pressed=true] img{animation:toot .48s ease-in-out}
+@keyframes toot{50%{transform:translateX(-5%) rotate(-5deg)}}
+.go{display:flex;justify-content:center;margin-top:24px}
+.go button:disabled{background:#eae2cf;color:#525d60;box-shadow:0 4px #d5cab2;opacity:1;border-color:#eae2cf}
+.go button{width:100%}
+@media(max-width:930px) and (min-width:801px){
+  .preview{grid-template-columns:1fr 365px;column-gap:3%}
+}
+@media(min-width:801px) and (max-height:840px){
+  .preview{margin-top:2px}
+  .page-head{margin-bottom:10px}
+  .page-head h1{font-size:clamp(2rem,3.5vw,2.25rem)}
+  .page-head p{font-size:.92rem;margin-top:5px}
+  .vehicles{gap:10px}
+  .option{padding:2px 4px 5px;border-radius:18px}
+  .option img{height:clamp(45px,calc(28svh - 131px),91px)}
+  .option span{font-size:1.16rem}
+  .go{margin-top:16px}
+  .go button{min-height:50px;padding-block:10px}
+}
+@media(min-width:801px) and (max-width:900px) and (max-height:840px){
+  .option img{height:clamp(42px,calc(28svh - 144px),76px)}
+}
+@media(min-width:801px) and (max-height:630px){
+  .option{display:flex;align-items:center;justify-content:center;gap:4%;padding:5px 3px}
+  .option img{margin:0;max-width:40%}
+  .option small{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  .option svg{width:21px;height:21px;right:-4px;top:-5px}
+}
+@media(max-width:800px){
+  .picker{max-width:500px;padding-bottom:30px}
+  .preview{display:flex;flex-direction:column;margin:0}
+  .preview :global(.diorama){width:min(81vw,22.5svh,330px);margin:0}
+  .page-head{margin:0;text-align:center}
+  .page-head h1{font-size:clamp(1.74rem,7.2vw,2.3rem)}
+  .page-head p{font-size:.88rem;line-height:1.3;margin-top:4px}
+  .vehicles{width:100%;gap:9px;margin-top:4px}
+  .option{padding:1px 2px 4px;border-radius:17px}
+  .option img{height:clamp(42px,6svh,80px)}
+  .option span{font-size:1.13rem}
+  .option small{font-size:clamp(.66rem,3.21vw,.8rem);line-height:1.18}
+  .option svg{right:5px;top:6px;width:22px;height:22px}
+  .go{width:100%;margin-top:13px}
+  .go button{min-height:50px;padding-block:10px}
+  .row{gap:6px}
+  .row :global(.listen){font-size:.85rem}
+}
+@media(max-width:800px) and (max-height:828px) {
+  .preview :global(.diorama){width:clamp(140px,calc(100svh - 547px),72vw)}
+  .vehicles{gap:8px}
+  .option{display:flex;align-items:center;justify-content:center;gap:2%;min-height:53px;padding:2px}
+  .option img{width:39%;max-width:95px;height:45px;margin:0}
+  .option small{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  .option svg{width:19px;height:19px;right:-4px;top:-5px}
+  .option span{font-size:clamp(.86rem,4.4vw,1.04rem)}
+}
+@media(max-width:800px) and (max-height:680px) {
+  .preview :global(.diorama){width:min(45vw,20svh)}
+  .go button{min-height:48px;padding-block:9px}
+  .go{margin-top:11px}
+}
+@media(max-width:800px) and (max-height:644px) {
+  .preview :global(.diorama){margin-right:min(45vw,160px);width:clamp(106px,calc(100svh - 464px),43vw)}
+  .preview :global(.diorama[data-picker] figcaption){position:absolute;top:50%;left:calc(100% + 10px);width:max-content;transform:translateY(-50%);display:grid;gap:0;margin-top:0}
+  .option{min-height:48px}
+  .option img{height:40px}
+}
+</style>

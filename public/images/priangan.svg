@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="270" viewBox="0 0 1600 270" preserveAspectRatio="none">
+  <defs>
+    <g id="tree">
+      <path d="M-23 2C-37-6-30-40-19-64Q0-108 18-72C29-51 43-6 21 3Q-1 11-23 2Z" fill="currentColor"/>
+      <path d="M0 31V-54M0-21l-14-16M1-8l15-22" fill="none" stroke="#599575" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <g id="flower" fill="#fffdf0"><circle cx="5" cy="2" r="5"/><circle cy="-5" r="5"/><circle cx="-5" cy="2" r="5"/><circle cx="-3" cy="7" r="4"/><circle cx="4" cy="7" r="4"/><circle cy="2" r="3.6" fill="#ffbb33"/></g>
+    <path id="grass" d="M0 0q-14-21-4-23 6 0 9 17Q6-31 15-31q10 1-3 30 10-17 16-13 3 5-7 14Z" fill="currentColor"/>
+  </defs>
+  <path d="M0 63Q86 53 184 123T482 241L785 270H0M1600 48Q1566 38 1473 106T1162 234L990 270H1600" fill="#e5efd5"/>
+  <path d="M0 188C156 167 212 101 421 178S813 244 919 270H0M1600 144Q1507 111 1275 197T868 267L1600 277" fill="#d5e9ca"/>
+  <g color="#add4ad"><use href="#tree" transform="translate(69 135)scale(1.15)"/><use href="#tree" transform="translate(126 153)scale(.64)"/><use href="#tree" transform="translate(1544 111)scale(1.1)"/><use href="#tree" transform="translate(1480 151)scale(.76)"/></g>
+  <path d="M0 128C139 139 255 211 369 249T506 270H0M1600 109C1465 155 1383 242 1030 270H1600" fill="#bcdcb3"/>
+  <path d="M0 163C166 164 187 245 476 269L0 275M1600 195Q1529 139 1425 212T1228 270H1600" fill="#9acba5"/>
+  <path d="M0 224C68 216 129 283 284 271H0M1600 203C1516 212 1479 249 1366 270H1600" fill="#76b692"/>
+  <g color="#71b08b">
+    <use href="#grass" transform="translate(50 209) rotate(-13)"/><use href="#grass" transform="translate(158 237) scale(.63)"/><use href="#grass" transform="translate(1523 213) rotate(7)"/><use href="#grass" transform="translate(283 258) scale(.49)"/>
+  </g>
+  <g color="#b3d7ad"><use href="#grass" transform="translate(322 188)scale(.5)"/><use href="#grass" transform="translate(1400 201)scale(.66)"/></g>
+  <use href="#flower" transform="translate(89 223) rotate(12)"/><use href="#flower" transform="translate(200 248)scale(.78)"/><use href="#flower" transform="translate(1468 219)"/><use href="#flower" transform="translate(1570 199)scale(.74)"/><use href="#flower" transform="translate(28 189)scale(.8)"/>
+  <g fill="#ffe191"><circle cx="233" cy="249" r="4"/><circle cx="131" cy="221" r="4"/><circle cx="1394" cy="251" r="5"/><circle cx="1412" cy="242" r="4"/></g>
+</svg>

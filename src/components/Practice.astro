@@ -1,0 +1,11 @@
+---
+import {Book, BookOpen} from '@lucide/astro';
+interface Props {controls:string; lesson?:boolean}
+const {controls,lesson}=Astro.props;
+---
+<button class:list={['text-btn','practice',{try:lesson}]} id={lesson?undefined:'practice'} aria-controls={controls} aria-expanded="true">
+  <Book aria-hidden="true"/><BookOpen aria-hidden="true"/><span>Coba sendiri</span>
+</button>
+<style>
+  [aria-expanded=true] svg:nth-child(2),[aria-expanded=false] svg:first-child{display:none}
+</style>

@@ -1,0 +1,366 @@
+.lesson {
+  padding-top: 8px;
+  max-width: 1260px;
+}
+.lesson .top {
+  gap: 6px;
+}
+.caption {
+  font-weight: 800;
+  font-size: 0.94rem;
+}
+.progress {
+  display: flex;
+  gap: 6px;
+  margin: 0.6rem auto 1.9rem;
+}
+.progress i {
+  flex: 1;
+  height: 7px;
+  border-radius: 5px;
+  background: #eadfc4;
+}
+.progress .passed {
+  background: #118576;
+}
+.study {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(380px, 0.96fr);
+  gap: 4.7%;
+  align-items: start;
+}
+.left {
+  position: sticky;
+  top: 10px;
+  min-width: 0;
+  align-self: start;
+}
+.prev {
+  display: flex;
+  justify-content: center;
+  margin-top: 51px;
+}
+.scene {
+  min-width: 0;
+  padding: clamp(22px, 2.45vw, 36px);
+}
+.scene h1 {
+  font-size: clamp(1.86rem, 3vw, 2.44rem);
+  margin-bottom: 18px;
+}
+.question {
+  font-size: 1.19rem;
+  line-height: 1.42;
+  font-weight: 760;
+}
+.scene .listen {
+  margin-block: 3px;
+}
+.answers {
+  clear: both;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 15px 0;
+}
+.answer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  line-height: 1.28;
+  min-height: 136px;
+  padding: 10px 6px 12px;
+  color: var(--sea);
+  border: 2px solid #96c7b9;
+  background: #eef9eb;
+  border-radius: 18px;
+  box-shadow: 0 3px #bedbc9;
+  font-weight: 850;
+  font-size: 1rem;
+}
+.answer:hover {
+  border-color: var(--sea);
+  transform: translateY(-3px);
+}
+.answer:has(img) span {
+  display: grid;
+  flex: 1;
+  place-items: center;
+}
+.answer.hint {
+  background: #fff3cb;
+  border-color: #efbc51;
+}
+.slope {
+  float: right;
+  margin: 0 0 12px 10px;
+}
+.slope .illustration {
+  width: clamp(115px, 13vw, 182px);
+}
+body:not([data-mode='paud']) .slope ~ .answers .answer svg {
+  display: none;
+}
+.scene .feedback {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  background: #fff1ca;
+  border-radius: 16px;
+  padding: 14px 18px;
+  margin-block: 15px;
+}
+.feedback > svg {
+  color: #905010;
+  margin-top: 1px;
+}
+.feedback.correct {
+  background: #e3f5e7;
+}
+.feedback:has(.toy) {
+  align-items: center;
+}
+.feedback .replay {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: #fafff7;
+  padding: 7px 9px;
+  border: 1.5px solid #98c9b8;
+}
+.feedback .replay:hover:not(:disabled) {
+  border-color: var(--sea);
+}
+.feedback .replay:disabled {
+  cursor: default;
+  background: none;
+  border-color: transparent;
+}
+.feedback .replay:disabled svg {
+  display: none;
+}
+.feedback .replay svg {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  background: white;
+  border-radius: 50%;
+  padding: 4px;
+  width: 27px;
+  height: 27px;
+  box-shadow: 0 1px 3px #17364a26;
+}
+.scene .feedback .toy {
+  flex: none;
+  width: clamp(103px, 9.4vw, 130px);
+}
+.feedback:has(.toy) > span {
+  flex: 1;
+}
+.ordering .illustration {
+  position: relative;
+}
+.poses {
+  position: absolute;
+  inset: 0;
+  background-size: 400% 400%;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+@media (max-width: 540px) {
+  .feedback:has(.toy) {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 7px 9px;
+  }
+  .feedback .replay {
+    grid-column: 1/-1;
+    grid-row: 1;
+    justify-self: center;
+    margin-bottom: 5px;
+  }
+  .feedback:has(.toy) svg {
+    align-self: start;
+  }
+}
+.feedback.correct svg {
+  color: var(--sea);
+}
+.feedback:not(.correct) > svg:nth-child(2),
+.feedback.correct > svg:first-child {
+  display: none;
+}
+.scene .btn {
+  width: 100%;
+  margin: 12px 0;
+}
+.open-book {
+  margin: 12px auto 0;
+}
+.open-door {
+  clear: both;
+}
+.scene .source,
+.more summary {
+  display: flex;
+  align-items: center;
+  font-weight: 800;
+  color: var(--sea);
+  min-height: 48px;
+  font-size: 0.91rem;
+  width: fit-content;
+}
+.more summary {
+  display: list-item;
+  padding: 12px 0;
+}
+.more {
+  margin-top: 7px;
+}
+.more h2 {
+  margin-top: 14px;
+}
+.try {
+  margin-top: 4px;
+}
+.try + .btn {
+  margin-top: 16px;
+}
+.boarding {
+  margin-top: 15px;
+}
+.after:focus,
+.feedback:focus,
+.unit:focus {
+  outline: none;
+}
+.after,
+.feedback,
+.unit {
+  scroll-margin: 18px;
+}
+.ordering {
+  margin: 20px 0;
+}
+.ordering h2 {
+  font-size: 1.5rem;
+}
+.ordering p {
+  margin: 6px 0 12px;
+}
+.ordering button {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  --icon-width: 62px;
+  padding: 12px 6px;
+  line-height: 1.2;
+  border: 2px solid #97c5b9;
+  background: #e4f6ea;
+  color: var(--sea);
+  border-radius: 14px;
+  font-size: 0.97rem;
+  font-weight: 800;
+}
+.ordering button:disabled {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--line);
+}
+.ordering .number {
+  color: var(--sea);
+  font-weight: 900;
+}
+.ordering button:hover:not(:disabled) {
+  background: #c5edda;
+}
+.ordering .actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 10px;
+}
+.ordering .sort-message {
+  font-weight: 750;
+  margin-top: 16px;
+}
+.kelas .study {
+  grid-template-columns: 1fr;
+}
+.kelas .study .left {
+  display: none;
+}
+@media (max-width: 800px) {
+  .study {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+  }
+  .left {
+    width: min(100%, 300px);
+    position: relative;
+    top: 0;
+    margin: auto;
+  }
+  .left .model {
+    margin-inline: auto;
+    width: min(53vw, 250px);
+  }
+  .lesson .progress {
+    margin: 5px auto 14px;
+  }
+  .lesson .prev {
+    display: none;
+  }
+  .scene {
+    width: 100%;
+    max-width: 600px;
+    margin-top: 8px;
+    padding: 18px;
+  }
+  .scene h1 {
+    font-size: 1.65rem;
+    margin-bottom: 10px;
+  }
+  .scene .question {
+    font-size: 1.07rem;
+  }
+  .answer {
+    min-height: 110px;
+    font-size: 0.95rem;
+  }
+  .ordering button {
+    font-size: 0.88rem;
+  }
+  .caption {
+    font-size: 0.82rem;
+  }
+  .lesson .back {
+    font-size: 0.8rem;
+    gap: 4px;
+  }
+  .lesson .top {
+    justify-content: space-around;
+  }
+}
+@media (max-width: 380px) {
+  .scene {
+    padding: 17px 13px;
+  }
+  .answer {
+    font-size: 0.87rem;
+  }
+  .caption,
+  .lesson .back {
+    font-size: 0.74rem;
+  }
+  .slope .illustration {
+    width: 88px;
+  }
+}

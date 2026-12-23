@@ -1,0 +1,18 @@
+---
+import { UsersRound, BookOpen, BookOpenCheck } from '@lucide/astro';
+---
+<div class="guidance">
+  <p class="together"><UsersRound aria-hidden="true"/>Dengarkan Ayah atau Ibu, lalu ikuti pelan-pelan.</p>
+  <p class="early"><BookOpen aria-hidden="true"/>Baca satu baris, lalu ulangi bersama pendamping.</p>
+  <p class="fluent"><BookOpenCheck aria-hidden="true"/>Baca doa sampai selesai, lalu coba tanpa melihat teks.</p>
+</div>
+<style>
+  .guidance{margin-bottom:12px}
+  .guidance :where(p){display:none;align-items:center;gap:10px;line-height:1.45;font-size:clamp(.89rem,2vw,1rem);color:var(--deep);font-weight:770}
+  .guidance svg{width:26px;height:26px;color:var(--sea)}
+  :global([data-mode="paud"]) .together,
+  :global(body:not([data-mode])) .early,
+  :global([data-mode="awal"]) .early,
+  :global([data-mode="lanjut"]) .fluent{display:flex}
+  :global(.lesson-text) .guidance{margin-top:16px}
+</style>

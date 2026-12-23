@@ -1,0 +1,34 @@
+---
+import { ArrowUpRight, ArrowDownRight, HandHeart, ConciergeBell } from '@lucide/astro';
+import type { activities, vehicles, Vehicle } from '../data/trip';
+
+type Answer = (typeof vehicles)[Vehicle]['choices'][number] |
+  (typeof activities)[keyof typeof activities]['choices'][number];
+interface Props {text: Answer; vehicle: Vehicle}
+const images: Record<Answer, string | typeof HandHeart> = {
+  'Di tepi peron':'tepi',
+  'Di belakang garis batas':'batas',
+  'Sabuk pengaman':Astro.props.vehicle === 'pesawat' ? 'gesper' : 'sabuk',
+  'Bantal leher':'bantal',
+  'Jaket pelampung':'pelampung',
+  'Jas hujan':'jas',
+  'Topi':'topi',
+  'Helm':'helm',
+  'Di tempat barang':'rak',
+  'Di tengah lorong':'lorong',
+  'Di atas meja':'meja',
+  'Di tempat sampah':'sampah',
+  'Kepada Allah':HandHeart,
+  'Kepada penjaga':ConciergeBell,
+  'Allāhu akbar':ArrowUpRight,
+  'Subḥānallāh':ArrowDownRight,
+};
+const Picture = images[Astro.props.text];
+---
+{typeof Picture === 'string' ?
+  <i class="toy" aria-hidden="true"><img src={'/images/ikon/'+Picture+'.webp'} width="360" height="256" alt=""/></i> :
+  <Picture aria-hidden="true" size={36}/>}
+<style>
+  .toy{display:block;width:clamp(94px,8.5vw,116px);position:relative;filter:drop-shadow(0 3px 2px #71430023)}
+  @media(max-width:800px){.toy{width:clamp(78px,23vw,98px)}}
+</style>

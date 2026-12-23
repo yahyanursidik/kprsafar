@@ -1,0 +1,62 @@
+---
+import Layout from '../components/Layout.astro';
+import Audio from '../components/Audio.astro';
+import { ArrowRight, ChevronLeft, Map } from '@lucide/astro';
+import { vehicles, routes, journey, lines } from '../data/trip';
+---
+<Layout title="Koper kenangan">
+  <section class="wrap page memories">
+    <a href="/" class="back"><ChevronLeft/>Beranda</a>
+    <div class="page-head">
+      <h1>Koper kenangan</h1>
+      <p class="welcome-back" hidden>{lines.selesai} <Audio id="selesai" label="Dengar cerita"/></p>
+      <p id="prompt" hidden>Apa yang kamu ingat dari perjalanan ini? Ceritakan kepada keluarga, yuk!</p>
+    </div>
+    <div id="empty" class="center">
+      <img src="/images/kereta.webp" width="1600" height="1396" alt=""/>
+      <h2>Belum ada kartu pos</h2>
+      <p>Buka tahap pulang dan simpan kartu pos pertamamu di sini.</p>
+    </div>
+    <div class="postcards">
+      {routes.map(v=><article data-card={v} hidden>
+        <div class="view"><img data-image={'/images/'+v+'.webp'} width="1600" height="1396" alt={'Diorama '+vehicles[v].name.toLowerCase()}/></div>
+        <span>{vehicles[v].name}</span>
+        <h2>{vehicles[v].route}</h2>
+        <a class="text-btn" href={journey(v)}><Map/>Lihat peta</a>
+      </article>)}
+    </div>
+    <div class="actions"><a class="btn primary" href="/perjalanan/">Pilih kendaraan<ArrowRight/></a></div>
+  </section>
+</Layout>
+<script>
+  import {state} from '../lib/state';
+  import {play} from '../lib/audio';
+  const route=new URL(location.href).searchParams.get('rute');
+  const group=document.querySelector<HTMLElement>('.postcards')!;
+  document.getElementById('empty')!.hidden=!!state.cards.length;
+  document.getElementById('prompt')!.hidden=!state.cards.length;
+  for(const v of state.cards){
+    const card=group.querySelector<HTMLElement>('[data-card="'+v+'"]')!;
+    const image=card.querySelector('img')!;
+    image.src=image.dataset.image!;
+    card.hidden=false;
+    if(v===route){
+      group.prepend(card);
+      document.querySelector<HTMLElement>('.welcome-back')!.hidden=false;
+      if(state.mode==='paud')play('selesai',true);
+    }
+  }
+</script>
+<style>
+.memories{max-width:940px}
+.page-head{margin-top:18px}
+#empty img{width:min(310px,70%);margin:10px auto 22px}
+#empty p{margin-block:10px}
+.postcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,322px),1fr));gap:28px}
+article{padding:16px 16px 10px;background:#fffefa;border:2px solid var(--line);box-shadow:0 6px #efe1c4;border-radius:9px}
+.view{background:#dff1df url('/images/priangan.svg') center bottom/auto 45% no-repeat;margin-bottom:16px}
+.view img{max-height:300px;object-fit:contain;margin:auto;padding:12px}
+article span{color:var(--sea);font-weight:830;font-size:.9rem}
+h2{margin:5px 0 10px;font-size:1.52rem}
+.actions{justify-content:center;margin-top:28px}
+</style>

@@ -1,0 +1,44 @@
+---
+import {phrases, readingLines, type Phrase} from '../data/prayers';
+import '@fontsource-variable/noto-naskh-arabic';
+const {id,index=0,numbered=false}=Astro.props as {id:Phrase;index?:number;numbered?:boolean};
+const phrase=phrases[id];
+---
+<div class="phrase" data-phrase={id}>
+  {numbered && <h2>{index+1}. {phrase.title}</h2>}
+  <div class="lines">
+    {readingLines(id).map(line=>
+      <div class="line">
+        <p class="arabic" lang="ar" dir="rtl">{line.arabic}</p>
+        <p class="latin" dir="ltr">{line.latin}</p>
+      </div>
+    )}
+  </div>
+  <p class="meaning" dir="ltr"><strong>{numbered?'Arti bagian ini':'Arti doa'}</strong> {phrase.meaning}</p>
+</div>
+<style>
+  .phrase{min-width:0;scroll-margin:2rem;container-type:inline-size}
+  .phrase + .phrase{margin-top:30px;border-top:2px dashed var(--line);padding-top:26px}
+  h2{font-family:inherit;color:var(--ink);font-size:1.1rem;font-weight:850;letter-spacing:normal}
+  .line{padding:12px 0 17px;text-align:center}
+  .line+.line{border-top:1px solid var(--line)}
+  .arabic{
+    font:580 clamp(1.95rem,7cqi,2.55rem)/1.85 'Noto Naskh Arabic Variable',serif;
+    color:#103e3a;letter-spacing:normal;text-wrap:balance;
+  }
+  .latin{
+    font-size:clamp(1.14rem,4.8cqi,1.32rem);line-height:1.55;font-weight:780;
+    color:var(--sea);text-wrap:balance;overflow-wrap:anywhere
+  }
+  :global(.hide-latin) .latin{display:none}
+  .meaning{color:var(--muted);font-size:1rem;line-height:1.65;border-top:2px solid var(--line);padding-top:16px}
+  .meaning strong{color:var(--ink);font-weight:850;display:block;margin-bottom:3px}
+  :global([data-mode="paud"]) .arabic{font-size:clamp(2.08rem,9cqi,3rem)}
+  :global([data-mode="paud"]) .latin{font-size:clamp(1.22rem,5.5cqi,1.52rem)}
+  :global([data-mode="lanjut"]) .line{text-align:start}
+  :global([data-mode="lanjut"]) .arabic{font-size:clamp(1.9rem,6.5cqi,2.42rem);text-align:right;text-wrap:wrap}
+  :global([data-mode="lanjut"]) .latin{text-align:left;font-size:1.11rem;line-height:1.75;text-wrap:pretty;margin-top:10px}
+  :global(body.kelas) .arabic{font-size:clamp(2.35rem,9cqi,4rem)}
+  :global(body.kelas) .latin{font-size:clamp(1.25rem,5cqi,1.85rem)}
+  .phrase:global(.highlight) .arabic{background:#ffefbc;text-decoration:underline 3px #db9a25;text-underline-offset:.3em}
+</style>

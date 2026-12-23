@@ -1,0 +1,28 @@
+---
+import type {Prayer} from '../data/prayers';
+interface Props {id: Prayer | 'bukit' | 'tujuan' | 'dek'; flying?: boolean; stairs?: boolean}
+const { id, flying, stairs } = Astro.props;
+---
+<span class="illustration" aria-hidden="true">
+  {id!=='naik' && id!=='turun' ?
+    <img alt="" src={'/images/ikon/'+id+'.webp'} width="360" height="256"/> :
+    <svg width="160" height="102" viewBox="0 0 160 102" xmlns="http://www.w3.org/2000/svg">
+      <path fill="#bcebf7" d="M0 0h160v102H0z"/><circle cx="119" cy="22" r="14" fill="#ffca43"/>
+      <path d="M0 48Q30 29 60 55T160 43V104H0" fill="#7ac798"/>
+      {stairs ? <path d={id==='naik'?'M0 86H46V67H81V48H116V29H160V104H0Z':'M0 29H44V48H79V67H114V86H160V104H0Z'} fill="#fff6e3" stroke="#a44c23" stroke-width="6" stroke-linejoin="round" /> : flying ? <g transform={id==='naik'?'rotate(-22,80,53)':'rotate(22,80,53)'}>
+        <path d="M10 52h44" stroke="#fff" stroke-width="4" stroke-dasharray="8 6"/>
+        <path d="M66 57L58 39h9l13 9h19L83 21h12l26 27h15q22 6 0 12h-15L95 86H83l16-26H78Z" fill="#fff8e8" stroke="#16324a" stroke-width="3" stroke-linejoin="round"/>
+      </g> : <g transform={id==='naik'?'':'translate(0,103) scale(1,-1)'}>
+        <path d="M-15 89 178 15" stroke="#578674" style="stroke-width:17"/>
+        <path d="M-15 89 178 15" stroke="#fff" stroke-dasharray="10 7"/>
+      </g>}
+      {!flying && <g transform={id==='naik'?'rotate(-21,80,51)':'rotate(21,80,51)'}>
+        <path d="M62 28h35m-10-9 12 9-12 9" stroke="#16324a" fill="none" stroke-linecap="round" stroke-linejoin="round" style="stroke-width:6"/>
+      </g>}
+    </svg>}
+</span>
+<style>
+  .illustration{display:flex;align-items:center;justify-content:center;width:var(--icon-width,clamp(68px,9vw,90px));aspect-ratio:360/256;flex-shrink:0}
+  .illustration img{width:100%;filter:drop-shadow(0 3px 2px #60370721)}
+  .illustration svg{width:100%;height:auto;border-radius:14% / 21%}
+</style>

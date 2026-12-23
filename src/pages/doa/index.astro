@@ -1,0 +1,31 @@
+---
+import {ChevronRight, ChevronLeft} from '@lucide/astro';
+import Layout from '../../components/Layout.astro';
+import PrayerIcon from '../../components/PrayerIcon.astro';
+import {prayerIds, prayers} from '../../data/prayers';
+---
+<Layout title="Doa safar">
+  <section class="wrap page book">
+    <a class="back" href="/"><ChevronLeft/>Beranda</a>
+    <div class="page-head">
+      <h1>Doa dan dzikir safar</h1>
+      <p>Pilih situasi untuk membaca doa bersama.</p>
+    </div>
+    <ul>
+      {prayerIds.map(id=><li>
+        <a href={'/doa/'+id+'/'}><PrayerIcon id={id}/><span>{prayers[id].name}</span><ChevronRight/></a>
+      </li>)}
+    </ul>
+    <p class="note">Naskah untuk ditelaah bersama pengajar. <a href="/pendamping/#sumber">Lihat sumber bacaan</a></p>
+  </section>
+</Layout>
+<style>
+.book{max-width:1010px}
+.page-head{margin-top:18px}
+ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;margin:0;padding:0;list-style:none}
+li a{display:flex;align-items:center;gap:20px;background:#fffef9;border:2px solid var(--line);border-radius:21px;box-shadow:0 4px #f1e5ca;padding:20px;font-weight:860;font-size:1.17rem;color:var(--ink);line-height:1.24;text-decoration:none;height:100%}
+li a:hover{transform:translateY(-3px);border-color:var(--sea)}
+li a>svg{margin-left:auto;color:var(--sea)}
+.note{font-size:.93rem;margin-top:30px}
+@media(max-width:780px){ul{grid-template-columns:1fr;gap:13px}li a{font-size:1rem;gap:12px;padding:12px}.page-head{margin-top:6px}}
+</style>

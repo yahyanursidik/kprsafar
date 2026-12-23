@@ -1,0 +1,128 @@
+---
+import Layout from '../components/Layout.astro';
+import {ChevronLeft,ArrowUpRight,Download,Trash,GraduationCap,Volume2,AudioLines,Type,Rotate3d,Presentation} from '@lucide/astro';
+import {sources} from '../data/prayers';
+const settings=[
+  {id:'sound',title:'Suara aplikasi',Icon:Volume2,note:'Atur suara cerita dan efek sekaligus. Pada jenjang PAUD, cerita juga diputar di setiap tahap jika peramban mengizinkan.'},
+  {id:'effects',title:'Efek suara',Icon:AudioLines,note:'Dengarkan bunyi benda saat anak menjawab, deru pesawat, serta suara ombak dan klakson kapal. Matikan untuk mendengar cerita saja.'},
+  {id:'latin',title:'Teks Latin',Icon:Type,note:'Gunakan sebagai bantuan saat mengikuti bacaan.'},
+  {id:'motionOff',title:'Kurangi gerak',Icon:Rotate3d,note:'Ganti diorama bergerak dengan gambar. Pengaturan perangkat tetap berlaku.'},
+  {id:'classroom',title:'Mode kelas',Icon:Presentation,note:'Perbesar teks Arab dan ringkas navigasi saat membuka bacaan.'},
+];
+---
+<Layout title="Ruang pendamping">
+  <section class="wrap page guide">
+    <a href="/" class="back"><ChevronLeft/>Beranda</a>
+    <div class="page-head"><h1>Ruang pendamping</h1><p>Atur cara belajar dan periksa sumber bacaan bersama anak.</p></div>
+    <div class="columns">
+      <div>
+        <section>
+          <h2>Pengaturan belajar</h2>
+          <button class="text-btn" id="change-mode"><GraduationCap/>Ganti jenjang</button>
+          {settings.map(({id,title,note,Icon})=><label>
+            <b id={id+'-label'}><Icon size={21} aria-hidden="true"/>{title}</b>
+            <input type="checkbox" role="switch" id={id} aria-labelledby={id+'-label'} aria-describedby={id+'-note'}/>
+            <small id={id+'-note'}>{note}</small>
+          </label>)}
+        </section>
+        <section id="offline">
+          <h2>Belajar luring</h2>
+          <p>Simpan semua rute, teks doa, font, gambar, diorama, efek suara, dan narasi Indonesia di perangkat ini.</p>
+          {import.meta.env.DEV ? <p>Unduhan luring tersedia di versi hasil build. Jalankan <code>npm run build</code> dan <code>npm run preview</code> untuk mencobanya.</p> :
+          <>
+            <p role="status" id="status">Memeriksa paket…</p>
+            <progress max="100" value="0" hidden aria-label="Kemajuan unduhan"></progress>
+            <button class="btn" id="download" hidden><Download/><span>Unduh paket</span></button>
+            <button class="text-btn danger" id="remove" hidden><Trash/>Hapus unduhan</button>
+          </>}
+        </section>
+      </div>
+      <div>
+        <section>
+          <h2>Cara mendampingi</h2>
+          <p><strong>PAUD</strong> · Bacakan satu baris. Tunggu anak menirukan, lalu tekan <strong>Berikutnya</strong>. Pilih <strong>Semua baris</strong> untuk membaca doa secara utuh.</p>
+          <p><strong>SD kelas 1–3</strong> · Tunjuk tulisan Arab dari kanan ke kiri. Ajak anak mengikuti bacaan. Tulisan Latin di bawahnya bisa membantu.</p>
+          <p><strong>SD kelas 4–6</strong> · Ajak anak membaca doa lengkap, sembunyikan tulisan Latin, lalu pilih <strong>Coba sendiri</strong>. Buka kembali untuk mencocokkan.</p>
+          <p>Berlatihlah di tempat yang aman. Simpan layar selama berkendara. Pembahasan jarak safar, jamak, dan qasar dapat dilanjutkan bersama pengajar.</p>
+        </section>
+        <section id="sumber">
+          <h2>Sumber bacaan</h2>
+          <p class="draft">Naskah masih berupa draf untuk ditelaah bersama pengajar Al-Qur’an dan penelaah hadis. Suara sintetis hanya untuk cerita Indonesia. Rekaman Arab belum tersedia.</p>
+          {Object.values(sources).map(s=><a class="ref" href={s.url} target="_blank" rel="noopener noreferrer"><span>{s.name}<small>{s.note}</small></span><ArrowUpRight/></a>)}
+        </section>
+        <section>
+          <h2>Progres di perangkat ini</h2>
+          <p>Tahap yang dikunjungi dan kartu pos disimpan di peramban ini. Penghapusan progres tidak mengubah pengaturan dan unduhan.</p>
+          <button class="text-btn danger" id="clear"><Trash/>Hapus progres</button>
+          <p id="done" role="status"></p>
+        </section>
+      </div>
+    </div>
+  </section>
+  <dialog id="confirm" aria-labelledby="confirm-title">
+    <h2 id="confirm-title">Hapus progres?</h2>
+    <p></p>
+    <form method="dialog" class="actions"><button class="btn" value="cancel" autofocus>Batal</button><button class="btn erase" value="yes">Ya, hapus</button></form>
+  </dialog>
+</Layout>
+<script>
+  import { state, save } from '../lib/state';
+  const options=['sound','effects','motionOff','latin','classroom'] as const;
+  function sync(){
+    for(const key of options){
+      const element=document.getElementById(key) as HTMLInputElement;
+      element.checked=state[key];
+      element.onchange=()=>save({[key]:element.checked});
+    }
+  }
+  sync();
+  document.addEventListener('safar:settings',sync);
+  document.querySelector<HTMLButtonElement>('#change-mode')!.onclick=()=>document.querySelector<HTMLDialogElement>('#levels')!.showModal();
+  const confirm=document.querySelector<HTMLDialogElement>('#confirm')!;
+  function ask(title:string,message:string,action:()=>void) {
+    confirm.querySelector('h2')!.textContent=title;
+    confirm.querySelector('p')!.textContent=message;
+    confirm.returnValue='';
+    confirm.onclose=()=>{if(confirm.returnValue==='yes')action()};
+    confirm.showModal();
+  }
+  document.querySelector<HTMLButtonElement>('#clear')!.onclick=()=>ask('Hapus progres?','Tahap dan kartu pos yang tersimpan di perangkat ini akan hilang.',()=>{
+    save({visited:{},cards:[],last:undefined});
+    document.querySelector('#done')!.textContent='Progres sudah dihapus.';
+  });
+  if(import.meta.env.PROD){
+    import('../lib/offline').then(({setup})=>setup(ask));
+  }
+</script>
+<style>
+.guide{max-width:1100px}
+.page-head{margin-top:18px}
+.columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6%}
+.columns section{border-top:2px solid #e7d9bc;padding:26px 0}
+h2{margin-bottom:14px;font-size:1.64rem}
+.columns p{margin-bottom:16px;font-size:.98rem}
+label,.ref{padding:16px 0;border-top:1px solid var(--line)}
+.ref{display:flex;align-items:center;justify-content:space-between;gap:18px}
+label{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;align-items:center}
+label b{display:flex;gap:9px;align-items:center;line-height:1.25}
+label b svg{color:var(--sea)}
+label small{grid-column:1/-1;margin:0}
+label:hover b{color:var(--sea)}
+.ref{text-decoration:none;font-weight:850}
+.ref:hover span{text-decoration:underline}
+small{font-weight:615;font-size:.89rem;color:var(--muted);display:block;margin-top:4px}
+input{flex:0 0 58px;height:48px;width:58px;appearance:none;position:relative;margin:0}
+input::before,input::after{content:'';position:absolute;border-radius:20px}
+input::before{height:32px;width:58px;background:#788486;left:0;top:8px}
+input:checked::before{background:var(--sea)}
+input::after{background:white;width:24px;height:24px;top:12px;left:4px;transition:transform .16s}
+input:checked::after{transform:translateX(26px)}
+.danger{color:#9e3921}
+.draft{padding:18px;border-radius:14px;background:#ffefc6}
+dialog .actions{float:none;margin:24px 0 0}
+.erase,.erase:hover:not(:disabled){background:#9e3921;border-color:#9e3921;color:white}
+#status{font-weight:790;color:var(--sea)}
+#download{margin-bottom:10px}
+progress{width:100%;accent-color:var(--sea)}
+@media(max-width:800px){.columns{display:block}.guide{max-width:610px}}
+</style>
