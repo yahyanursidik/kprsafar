@@ -46,6 +46,8 @@ function initReader(reader: HTMLElement) {
         markers[index].setAttribute('aria-pressed', 'false');
         marker.setAttribute('aria-pressed', 'true');
         index = i;
+        // When the number is near the screen edge, show the whole Arabic/Latin pair.
+        lines[i].scrollIntoView({ block: 'nearest' });
       };
     });
   }

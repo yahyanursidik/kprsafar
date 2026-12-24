@@ -46,12 +46,13 @@ const phrase=phrases[id];
   :global([data-mode="awal"]) .line:has(:global(.marker)){
     position:relative;
     padding-inline:46px;
+    scroll-margin-block:12px;
   }
   :global([data-mode="awal"]) .line :global(.marker){
     display:grid;place-items:center;
-    position:absolute;left:10px;top:50%;transform:translateY(-50%);
-    border-radius:50%;width:32px;height:32px;
-    background:#e4f6ea;color:var(--sea);font-size:.92rem;font-weight:850;
+    position:absolute;left:0;top:50%;transform:translateY(-50%);
+    border-radius:50%;width:48px;height:48px;border:8px solid transparent;
+    background-color:#e4f6ea;background-clip:padding-box;color:var(--sea);font-size:.92rem;font-weight:850;
   }
   :global([data-mode="awal"]) .line:has(:global(.marker[aria-pressed="true"])){
     background:#fff3cf;
@@ -59,14 +60,16 @@ const phrase=phrases[id];
     border-color:transparent;
   }
   :global([data-mode="awal"]) .line :global(.marker[aria-pressed="true"]){
-    background:var(--honey);color:var(--ink)
+    background-color:var(--honey);color:var(--ink)
   }
-  :global([data-mode="awal"]) .line:has(:global(.marker)):hover{cursor:pointer;background:#fff6dc}
+  @media(hover:hover){
+    :global([data-mode="awal"]) .line:has(:global(.marker[aria-pressed="false"])):hover{cursor:pointer;background:#fff6dc}
+  }
   @container(max-width:420px){
     :global([data-mode="awal"]) .line:has(:global(.marker)){padding-inline:6px}
     :global([data-mode="awal"]) .line :global(.marker){
-      top:7px;left:6px;transform:none;
-      width:25px;height:25px;font-size:.81rem;
+      top:-4px;left:-5px;transform:none;
+      border-width:11px;font-size:.81rem;
     }
     :global([data-mode="awal"]) .line:has(:global(.marker)) .arabic{padding-inline:18px}
   }

@@ -69,7 +69,9 @@ export async function init(figure: HTMLElement, fallback: () => void) {
   const world = new Group();
   const camera = new OrthographicCamera(-6.24, 6.24, 5.4444, -5.4444, 0.1, 72);
   const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+  const touch = matchMedia('(pointer: coarse)').matches;
+  let pixelRatio = Math.min(devicePixelRatio, 1.5);
+  renderer.setPixelRatio(pixelRatio);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   canvas.setAttribute('aria-hidden', 'true');
@@ -77,7 +79,8 @@ export async function init(figure: HTMLElement, fallback: () => void) {
   sun.position.set(-5, 10, 6);
   sun.castShadow = true;
   Object.assign(sun.shadow.camera, { left: -8, right: 8, bottom: -8, top: 8, near: 1, far: 30 });
-  sun.shadow.mapSize.set(1024, 1024);
+  const shadowSize = touch ? 512 : 1024;
+  sun.shadow.mapSize.set(shadowSize, shadowSize);
   sun.shadow.normalBias = 0.022;
   sun.shadow.bias = -0.0004;
   const rim = new DirectionalLight(0xfff4da, 1.23);
@@ -127,8 +130,18 @@ export async function init(figure: HTMLElement, fallback: () => void) {
   const eye = new Vector3(-9.02, 8.34, 17);
   const center = new Vector3(-0.38, 2.2, 0);
   const up = new Vector3(0, 1, 0);
-  function draw() {
+  let slowFrames = 0;
+  function draw(dt = 0) {
     if (disposed || document.hidden) return;
+    // Keep the timeline intact on slower GPUs. A single download stall shouldn't lower quality.
+    if (touch && pixelRatio > 1 && dt > 0) {
+      slowFrames = dt > 1 / 28 ? slowFrames + 1 : Math.max(0, slowFrames - 1);
+      if (slowFrames >= 10) {
+        pixelRatio = Math.max(1, pixelRatio - 0.25);
+        renderer.setPixelRatio(pixelRatio);
+        slowFrames = 0;
+      }
+    }
     camera.position.copy(eye).applyAxisAngle(up, yaw).add(center);
     camera.position.y += tilt * 16;
     camera.lookAt(center);
@@ -136,9 +149,14 @@ export async function init(figure: HTMLElement, fallback: () => void) {
     camera.updateProjectionMatrix();
     renderer.render(scene, camera);
   }
+  let previousWidth = 0,
+    previousHeight = 0;
   const fit = () => {
     const { width, height } = container.getBoundingClientRect();
-    renderer.setSize(Math.max(1, width), Math.max(1, height), false);
+    if (!width || !height || (previousWidth === width && previousHeight === height)) return;
+    previousWidth = width;
+    previousHeight = height;
+    renderer.setSize(width, height, false);
     draw();
   };
   function park(distance: number) {
@@ -322,21 +340,23 @@ export async function init(figure: HTMLElement, fallback: () => void) {
   const interaction = (event: Event) => respond((event as CustomEvent<string>).detail);
   let drag: { x: number; y: number; yaw: number; tilt: number } | undefined;
   canvas.onpointerdown = (e) => {
+    if (!e.isPrimary) return;
     motion.stopCamera();
     drag = { x: e.clientX, y: e.clientY, yaw, tilt };
     canvas.setPointerCapture(e.pointerId);
   };
   canvas.onpointermove = (e) => {
-    if (!drag) return;
+    if (!drag || !e.isPrimary || Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 7) return;
     yaw = Math.max(-1.35, Math.min(1.93, drag.yaw + (drag.x - e.clientX) * 0.009));
     tilt = Math.max(-0.32, Math.min(0.56, drag.tilt + (e.clientY - drag.y) * 0.003));
     zoom = 0.91;
-    draw();
+    motion.invalidate();
   };
-  canvas.onpointercancel = () => {
-    drag = undefined;
+  canvas.onpointercancel = (e) => {
+    if (e.isPrimary) drag = undefined;
   };
   canvas.onpointerup = (e) => {
+    if (!e.isPrimary) return;
     if (drag && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 7) {
       const rect = canvas.getBoundingClientRect();
       const ray = new Raycaster();
@@ -362,11 +382,17 @@ export async function init(figure: HTMLElement, fallback: () => void) {
     drag = undefined;
   };
   const observer = new ResizeObserver(fit);
+  const viewport = new IntersectionObserver(([entry]) => {
+    if (disposed) return;
+    const change = motion.setVisible(entry.isIntersecting);
+    if (change) pauseTravelSound(change === 'suspend');
+  });
   function dispose() {
     if (disposed) return;
     disposed = true;
     motion.dispose();
     observer.disconnect();
+    viewport.disconnect();
     document.removeEventListener('safar:scene', interaction);
     canvas.removeEventListener('webglcontextlost', fallback);
     container.style.removeProperty('--shadow-offset');
@@ -407,6 +433,7 @@ export async function init(figure: HTMLElement, fallback: () => void) {
   canvas.addEventListener('webglcontextlost', fallback);
   document.addEventListener('safar:scene', interaction);
   observer.observe(container);
+  viewport.observe(container);
   fit();
   return controls;
 }

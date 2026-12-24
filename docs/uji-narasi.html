@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src 'self' file:; script-src 'unsafe-inline'; media-src 'self' blob: file:; img-src 'self' file:">
+<title>Narasi Kang Yahya · Koper Safarku</title>
+<style>
+@font-face{font-family:Baloo;src:url(../node_modules/@fontsource-variable/baloo-2/files/baloo-2-latin-wght-normal.woff2);font-weight:400 800;font-display:swap}
+@font-face{font-family:Nunito;src:url(../node_modules/@fontsource-variable/nunito-sans/files/nunito-sans-latin-wght-normal.woff2);font-weight:200 1000;font-display:swap}
+*{box-sizing:border-box}html{background:#fff8e8;color:#16324a;font:620 17px/1.48 Nunito,system-ui,sans-serif}
+body{margin:auto;width:min(92%,990px);padding:24px 0 48px}
+header,nav,.buttons,footer,.pair{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header,footer,.pair{justify-content:space-between}
+header{border-bottom:1px solid #dac8a5;padding-bottom:14px}
+header span{display:flex;align-items:center;gap:10px;font:800 1.45rem Baloo,system-ui,sans-serif;color:#00695f}
+h1,h2,h3{font:800 1.75rem/1.08 Baloo,system-ui,sans-serif;margin:0;text-wrap:balance}
+h1{font-size:clamp(2rem,5vw,3.25rem);letter-spacing:-.03em;margin-top:.65em}
+h2{font-size:1.18rem}p{margin:9px 0 0;max-width:74ch}
+a{color:#00695f;font-weight:830;text-underline-offset:4px}
+header a,footer a{display:inline-flex;align-items:center;min-height:48px}
+nav{margin:24px 0 18px}
+button,select,.file{font:800 .96rem Nunito,system-ui,sans-serif;display:inline-flex;align-items:center;justify-content:center;padding:10px 16px;border-radius:14px;cursor:pointer;min-height:48px;border:2px solid #00695f;background:#fffefa;color:#00695f;touch-action:manipulation}
+select{max-width:100%;margin-left:auto;min-width:180px;height:48px}
+.pair label{display:flex;align-items:center;gap:8px;min-height:48px;cursor:pointer}
+#tags{width:21px;height:21px;accent-color:#00695f;margin:0}
+button[aria-pressed=true]{background:#ffe8a8;color:#16324a;box-shadow:0 3px #00695f}
+button.primary{background:#00695f;color:#fff}
+button:disabled{color:#646c6b;background:#f3efe5;border-color:#d9d1c0;cursor:default}
+:focus-visible,.file:focus-within{outline:3px solid #2769ac;outline-offset:3px}
+section{padding:clamp(16px,3.6vw,32px);background:#fffefa;border:1px solid #dfceaf;border-radius:25px}
+.pair{color:#00695f;font-weight:820}
+#text{font:800 clamp(1.6rem,3vw,2.14rem)/1.25 Baloo,system-ui,sans-serif;max-width:35ch;margin:18px 0 10px}
+#direction{color:#385568;max-width:64ch}
+.buttons{margin-top:20px}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin:26px 0}
+.columns>div{min-width:0;border-top:2px dashed #dac8a5;padding-top:20px}
+.columns p{overflow-wrap:anywhere;min-height:2em;font-size:.9rem;margin-bottom:10px}
+.file{position:relative;border-style:dashed}
+.file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+audio{display:block;width:100%;height:52px;margin-top:10px}
+#status{min-height:26px;font-size:.93rem;color:#00695f;font-weight:800}
+summary{font-weight:850;color:#00695f;cursor:pointer;padding:14px 0;min-height:48px}
+details{margin-top:22px}
+details li{margin-top:9px}
+footer{border-top:1px solid #dac8a5;margin-top:22px;padding-top:12px}
+@media(max-width:850px){nav{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}select{grid-column:1/-1;width:100%}nav button{padding:8px 4px;font-size:.85rem}}
+@media(max-width:615px){.columns{grid-template-columns:1fr}.columns p{min-height:auto}.buttons>*{flex:auto}header{gap:2px}.pair{gap:4px}.file,button{padding:9px 12px}nav{grid-template-columns:1fr 1fr}nav button:first-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+<header><span><img src="../public/icon.svg" alt="" width="49" height="46">Koper Safarku</span><a href="naskah-kang-yahya.csv" download>Unduh 31 naskah (CSV)</a></header>
+<main>
+<h1>Narasi Kang Yahya</h1>
+<p><a href="narasi-perjalanan.mp3">Dengarkan semua 31 klip (2 menit)</a> atau pilih satu dan tekan <strong>Putar B</strong>. Tiga contoh pertama juga punya rekaman lama untuk dibandingkan dengan <strong>Putar A</strong>.</p>
+<nav aria-label="Pilih naskah"><button data-pilot="0">1. Sapaan</button><button data-pilot="1">2. Pelampung</button><button data-pilot="2">3. Berangkat</button><select aria-label="Semua naskah"></select></nav>
+<section aria-label="Bandingkan dua versi narasi">
+  <div class="pair"><span id="filename"></span><label><input type="checkbox" id="tags"> Arahan Eleven v4</label></div>
+  <p id="text"></p><p id="direction"></p>
+  <div class="buttons"><button id="copy">Salin naskah</button><span id="copied" role="status"></span></div>
+  <div class="columns">
+   <div><h2>A · Pembanding</h2><p id="name"></p><div class="buttons"><button id="before" disabled>Putar A</button><label class="file"><input type="file" accept="audio/*" aria-label="Pilih audio pembanding"><span>Pilih audio lain</span></label></div></div>
+   <div><h2>B · Kang Yahya</h2><p>Suara bawaan Koper Safarku.</p><div class="buttons"><button id="after" class="primary">Putar B</button><a id="save" download>Unduh MP3</a></div></div>
+  </div>
+  <p id="status" role="status"></p><audio id="player" controls preload="metadata"></audio>
+</section>
+<details><summary>Cara membandingkan hasil rekaman lain</summary>
+  <ol>
+    <li>Seluruh narasi aplikasi memakai suara Kang Yahya di Eleven v4 dengan bahasa Indonesia, stabilitas 50% dan kemiripan 75%.</li>
+    <li>Mulai dari teks polos. Untuk versi yang lebih ekspresif, aktifkan “Arahan Eleven v4” dan salin ulang. Jika penanda ikut terucap, kembalikan ke teks polos. Gunakan jeda pendek, tanpa menambahkan musik atau suara latar.</li>
+    <li>Ekspor MP3 atau WAV. Pada naskah yang sama, tekan “Pilih audio lain” di bagian A. Berkas pilihan hanya dipakai di tab ini. Muat ulang halaman untuk kembali ke tiga contoh semula.</li>
+    <li>Pilih versi yang terasa seperti mengajak satu anak berbicara. Simpan satu berkas per instruksi dengan nama yang tertera. Bacaan Arab tetap ditinjau bersama pengajar.</li>
+  </ol>
+  <p><a href="https://elevenlabs.io/docs/overview/capabilities/text-to-speech/best-practices" rel="noreferrer" target="_blank">Panduan jeda dan ekspresi dari ElevenLabs</a></p>
+</details>
+<details>
+  <summary>Contoh variasi instruksi untuk tiga jenjang</summary>
+  <p>Contoh ini untuk uji gaya bicara. Naskah yang dipakai aplikasi tetap ditampilkan di atas.</p>
+  <ul>
+    <li><strong>PAUD</strong> · “Coba tunjuk, mana jaket pelampung?” Tersenyum saat bicara. Beri satu ajakan dan waktu untuk menunjuk.</li>
+    <li><strong>SD kelas 1–3</strong> · “Ada dua jaket di sini. Mana yang membantu kita mengapung?” Beri jeda di antara petunjuk dan pertanyaan.</li>
+    <li><strong>SD kelas 4–6</strong> · “Kamu sudah menemukan jaket pelampung. Apa yang perlu kita pelajari dari awak kapal?” Gunakan nada mengajak berdiskusi. Tunggu anak memilih sebelum memberikan penjelasan.</li>
+  </ul>
+  <p>Untuk sapaan, beri jeda sekitar setengah detik setelah salam dan sebelum pertanyaan. Pertahankan bunyi <strong>f</strong> dalam kata “safar”. Hindari menaikkan nada pada setiap kata.</p>
+</details>
+</main>
+<footer><a href="kang-yahya/dengan-suasana.mp3">Narasi dengan suasana (18 detik)</a><a href="pelafalan-safar.mp3">Pelafalan “safar”</a><a href="suasana-perjalanan.mp3">Efek dan suasana saja</a></footer>
+<script>
+const clips=[{"id":"mulai","direction":"Sapa satu anak sambil tersenyum. Ucapkan sa-far sebagai satu kata, beri jeda sebentar, lalu naikkan nada pada pertanyaan.","spoken":"Assalamualaikum! Hari ini kita mau safar. Mau naik apa?","tagged":"[warm, cheerful] Assalamualaikum! [short pause] Hari ini kita mau safar. [curious] Mau naik apa?"},{"id":"pelampung","direction":"Mulai dengan tenang. Setelah “Coba tunjuk”, beri anak waktu untuk melihat dua gambar. Tekankan kata “pelampung”.","spoken":"Kita sudah di kapal. Coba tunjuk, mana jaket pelampung?","tagged":"[warmly] Kita sudah di kapal. Coba tunjuk, [short pause] mana jaket pelampung?"},{"id":"berangkat","direction":"Ajak dengan suara tenang. Tekankan “tiga kali”. Beri jeda sebelum ajakan membaca, lalu akhiri kata “safar” dengan jelas.","spoken":"Yuk, kita bertakbir tiga kali, lalu baca doa safar.","tagged":"[warm, gently encouraging] Yuk, kita bertakbir tiga kali, [short pause] lalu baca doa safar."},{"id":"kereta","direction":"Sebut dengan nada mengenali pilihan anak. Singkat, ceria, dan tetap dengan suara orang dewasa.","spoken":"Kereta api!","tagged":"[warm, cheerful] Kereta api!"},{"id":"mobil","direction":"Sebut dengan nada mengenali pilihan anak. Singkat, ceria, dan tetap dengan suara orang dewasa.","spoken":"Mobil!","tagged":"[warmly] Mobil!"},{"id":"motor","direction":"Sebut dengan nada mengenali pilihan anak. Singkat, ceria, dan tetap dengan suara orang dewasa.","spoken":"Motor!","tagged":"[cheerful] Motor!"},{"id":"bus","direction":"Sebut dengan nada mengenali pilihan anak. Singkat, ceria, dan tetap dengan suara orang dewasa.","spoken":"Bus!","tagged":"[warmly] Bus!"},{"id":"pesawat","direction":"Sebut dengan nada mengenali pilihan anak. Singkat, ceria, dan tetap dengan suara orang dewasa.","spoken":"Pesawat terbang!","tagged":"[warm, cheerful] Pesawat terbang!"},{"id":"kapal","direction":"Sebut dengan nada mengenali pilihan anak. Singkat, ceria, dan tetap dengan suara orang dewasa.","spoken":"Kapal laut!","tagged":"[warmly] Kapal laut!"},{"id":"rute-kereta","direction":"Ucapkan “Masya Allah” dengan rasa kagum. Bayangkan sedang menunjukkan sawah dari jendela.","spoken":"Masya Allah! Kereta kita lewat di atas sawah.","tagged":"[warm, amazed] Masya Allah! [short pause] Kereta kita lewat di atas sawah."},{"id":"rute-mobil","direction":"Ajak anak menoleh. Jeda sesaat sebelum memperlihatkan kebun teh.","spoken":"Lihat ke kiri, yuk! Ada kebun teh yang hijau.","tagged":"[warm, cheerful] Lihat ke kiri, yuk! [short pause] Ada kebun teh yang hijau."},{"id":"rute-motor","direction":"Ajak anak mengikuti jalan di gambar. Tekankan “bukit” di akhir.","spoken":"Yuk, kita ikuti jalur dari rumah sampai ke bukit!","tagged":"[warmly] Yuk, kita ikuti jalur dari rumah sampai ke bukit!"},{"id":"rute-bus","direction":"Ambil napas ringan setelah “Subhanallah”. Tekankan indahnya lembah.","spoken":"Subhanallah, indah sekali lembah di sana!","tagged":"[warm, amazed] Subhanallah, indah sekali lembah di sana!"},{"id":"rute-pesawat","direction":"Kagumi pemandangan dari atas. Beri jeda setelah “Masya Allah”.","spoken":"Masya Allah! Kita terbang di atas bukit.","tagged":"[cheerful] Masya Allah! [short pause] Kita terbang di atas bukit."},{"id":"rute-kapal","direction":"Awali dengan tenang, lalu hangatkan suara saat berlayar. Ucapkan “pelabuhan” dengan jelas.","spoken":"Bismillah, kapal kita mulai berlayar dari pelabuhan.","tagged":"[warmly] Bismillah, kapal kita mulai berlayar dari pelabuhan."},{"id":"rumah","direction":"Pelankan tempo menjelang kata “berdoa”.","spoken":"Sebelum keluar rumah, yuk, kita berdoa.","tagged":"[warm, gentle] Sebelum keluar rumah, [short pause] yuk, kita berdoa."},{"id":"peron","direction":"Beri kesempatan anak mencari garis batas. Tahan nada ramah pada kata “Ayah”.","spoken":"Nah, di mana kita menunggu kereta bersama Ayah?","tagged":"[warm, curious] Nah, di mana kita menunggu kereta bersama Ayah?"},{"id":"sabuk","direction":"Beri jeda setelah “mobil”. Biarkan akhir pertanyaan naik sedikit.","spoken":"Kita sudah duduk di mobil. Apa yang kita pasang dulu?","tagged":"[warmly] Kita sudah duduk di mobil. [short pause] [curious] Apa yang kita pasang dulu?"},{"id":"helm","direction":"Ajak anak menemukan gambar. Beri jarak antara “tunjuk” dan pertanyaan.","spoken":"Kita ada di halaman rumah. Coba tunjuk, mana helmnya?","tagged":"[warmly] Kita ada di halaman rumah. Coba tunjuk, [short pause] mana helmnya?"},{"id":"tas","direction":"Awali sebagai ajakan menolong. Tekankan “di mana” dengan lembut.","spoken":"Yuk, beri jalan untuk penumpang lain. Tas kita taruh di mana, ya?","tagged":"[warm, encouraging] Yuk, beri jalan untuk penumpang lain. [short pause] [curious] Tas kita taruh di mana, ya?"},{"id":"kabin","direction":"Ada rasa gembira menjelang keberangkatan. Jeda singkat sebelum bertanya.","spoken":"Pesawat siap berangkat. Apa yang kita pasang dulu?","tagged":"[cheerful] Pesawat siap berangkat. [short pause] [curious] Apa yang kita pasang dulu?"},{"id":"naik","direction":"Ajak anak melihat tanjakan. Naikkan sedikit nada pada “menanjak”.","spoken":"Lihat, jalannya mulai menanjak. Apa yang kita ucapkan?","tagged":"[warmly] Lihat, jalannya mulai menanjak. [short pause] [curious] Apa yang kita ucapkan?"},{"id":"turun","direction":"Turunkan nada di akhir kalimat pertama. Tanyakan bacaan tanpa terburu-buru.","spoken":"Sekarang jalannya menurun. Masih ingat bacaannya?","tagged":"[warmly] Sekarang jalannya menurun. [short pause] [curious] Masih ingat bacaannya?"},{"id":"mengudara","direction":"Beri kesan kagum saat pesawat terangkat, lalu beri ruang untuk anak menjawab.","spoken":"Lihat, pesawat kita naik! Apa yang kita ucapkan?","tagged":"[cheerful] Lihat, pesawat kita naik! [short pause] [curious] Apa yang kita ucapkan?"},{"id":"mendarat","direction":"Berbicara tenang. Tekankan gerak turun. Jeda sebelum pertanyaan.","spoken":"Pesawat mulai turun. Masih ingat bacaannya?","tagged":"[warm, gentle] Pesawat mulai turun. [short pause] [curious] Masih ingat bacaannya?"},{"id":"dek-naik","direction":"Ucapkan “dek atas” dengan jelas, tanpa menghilangkan bunyi akhir “atas”.","spoken":"Kita naik tangga ke dek atas. Apa yang kita ucapkan?","tagged":"[warmly] Kita naik tangga ke dek atas. [short pause] [curious] Apa yang kita ucapkan?"},{"id":"dek-turun","direction":"Ikuti gerak menuruni tangga. Ajukan pertanyaan dengan nada ingin tahu.","spoken":"Sekarang kita turun tangga. Masih ingat bacaannya?","tagged":"[warmly] Sekarang kita turun tangga. [short pause] [curious] Masih ingat bacaannya?"},{"id":"singgah","direction":"Ambil jeda setelah “penginapan”. Tekankan “kepada siapa”.","spoken":"Kita singgah di penginapan. Kepada siapa kita memohon perlindungan?","tagged":"[warmly] Kita singgah di penginapan. [short pause] [curious] Kepada siapa kita memohon perlindungan?"},{"id":"tujuan","direction":"Ucapkan “Alhamdulillah” dengan rasa syukur. Beri jeda setelah “Nenek”. Ubah nada menjadi ingin tahu.","spoken":"Alhamdulillah, kita tiba di rumah Nenek! Di mana kita buang bungkus bekal ini?","tagged":"[warm, cheerful] Alhamdulillah, kita tiba di rumah Nenek! [short pause] [curious] Di mana kita buang bungkus bekal ini?"},{"id":"pulang","direction":"Suarakan rasa lega. Ucapkan “doa safar” perlahan dan sambung dengan “bersama”.","spoken":"Saatnya pulang. Yuk, baca doa safar bersama.","tagged":"[warm, gently encouraging] Saatnya pulang. [short pause] Yuk, baca doa safar bersama."},{"id":"selesai","direction":"Tutup dengan rasa lega dan senyum yang terdengar. Akhiri tanpa berteriak.","spoken":"Alhamdulillah, kita sudah sampai di rumah!","tagged":"[warm, cheerful] Alhamdulillah, kita sudah sampai di rumah!"}];
+const find=q=>document.querySelector(q), select=find('select'), player=find('#player'), files=new Map();
+const input=find('input[type=file]'), message=find('#status');
+for(const id of ['mulai','pelampung','berangkat']){
+  files.set(id,{name:'Draf sebelumnya',url:'draf-narasi/'+id+'.mp3'});
+}
+let clip=clips[0];
+for(const [i,row] of clips.entries())select.add(new Option((i+1)+' · '+row.id,i));
+function setText(){
+  find('#text').textContent=find('#tags').checked?clip.tagged:clip.spoken;
+  find('#copied').textContent='';
+}
+function setFile(){
+  const row=files.get(clip.id);
+  find('#name').textContent=row ? row.name : 'Pilih MP3 atau WAV untuk dibandingkan.';
+  find('#before').disabled=!row;
+}
+function show(n){
+  player.pause();
+  clip=clips[n]; select.value=String(n); input.value='';
+  find('#save').href='../public/audio/'+clip.id+'.mp3';
+  player.src=find('#save').href;
+  find('#filename').textContent=clip.id+'.mp3';
+  find('#direction').textContent=clip.direction;
+  for(const btn of document.querySelectorAll('[data-pilot]'))btn.setAttribute('aria-pressed',String(Number(btn.dataset.pilot)===n));
+  setText();setFile();message.textContent='B · Kang Yahya';
+}
+function play(which){
+  const src=which==='B'?find('#save').href:files.get(clip.id)?.url;
+  if(!src)return;
+  player.pause();player.src=src;
+  message.textContent=which==='B'?'B · Kang Yahya':'A · '+files.get(clip.id).name;
+  player.play().catch(error=>{if(error.name!=='AbortError')message.textContent='Audio belum bisa diputar. Periksa berkas dan formatnya.'});
+}
+input.onchange=()=>{
+  const file=input.files[0];if(!file)return;
+  player.pause();
+  const previous=files.get(clip.id);
+  if(previous?.url.startsWith('blob:'))URL.revokeObjectURL(previous.url);
+  files.set(clip.id,{name:file.name,url:URL.createObjectURL(file)});
+  setFile();
+  player.src=files.get(clip.id).url;
+  message.textContent='A · '+file.name;
+};
+find('#before').onclick=()=>play('A');
+find('#after').onclick=()=>play('B');
+find('#tags').onchange=setText;
+for(const btn of document.querySelectorAll('[data-pilot]'))btn.onclick=()=>show(Number(btn.dataset.pilot));
+select.onchange=()=>show(Number(select.value));
+find('#copy').onclick=async()=>{
+  try{await navigator.clipboard.writeText(find('#text').textContent);find('#copied').textContent='Naskah disalin.'}
+  catch{const r=document.createRange();r.selectNodeContents(find('#text'));const s=getSelection();s.removeAllRanges();s.addRange(r);find('#copied').textContent='Teks dipilih. Gunakan Salin.'}
+};
+show(0);
+</script>
+</body>
+</html>

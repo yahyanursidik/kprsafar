@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uji Android dan iPhone | Koper Safarku</title>
+  <style>
+    @font-face{font-family:Baloo;src:url(../node_modules/@fontsource-variable/baloo-2/files/baloo-2-latin-wght-normal.woff2);font-weight:400 800;font-display:swap}
+    @font-face{font-family:Nunito;src:url(../node_modules/@fontsource-variable/nunito-sans/files/nunito-sans-latin-wght-normal.woff2);font-weight:200 1000;font-display:swap}
+    *{box-sizing:border-box}
+    html{background:#fff8e8;color:#16324a;font:610 17px/1.55 Nunito,system-ui,sans-serif}
+    body{width:min(91%,1120px);margin:auto;padding:clamp(12px,3.6vw,46px) 0}
+    a{color:#00695f;font-weight:800;text-underline-offset:4px}
+    a:focus-visible,label:has(input:focus-visible){outline:4px solid #236cab;outline-offset:3px}
+    header,footer,.intro{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.6rem 2rem}
+    .brand{display:flex;align-items:center;gap:.7rem;color:#00695f;font:800 1.48rem/1 Baloo,system-ui,sans-serif}
+    .brand b{color:#16324a}
+    header{border-bottom:1px solid #e5d7ba;padding-bottom:1rem}
+    h1,h2,h3{font:800 1.55rem/1.1 Baloo,system-ui,sans-serif;margin:0;text-wrap:balance}
+    h1{font-size:clamp(2.25rem,5vw,3.6rem);margin-top:.62em;letter-spacing:-.03em}
+    h2{font-size:clamp(1.65rem,3.2vw,2.05rem)}
+    h3{color:#00695f}
+    p{margin:.48rem 0 0;max-width:75ch}
+    .lead{font-size:1.1rem;max-width:79ch}
+    main>section,footer{margin-top:2rem;border-top:2px dashed #decaa1;padding-top:1.6rem}
+    fieldset{display:flex;gap:.4rem;flex-wrap:wrap;border:0;margin:0;padding:0}
+    fieldset label{display:flex;align-items:center;gap:.42rem;padding:.58rem .9rem;border-radius:16px;min-height:48px;background:#fffefa;border:2px solid #d6c9a9;cursor:pointer;font-weight:850}
+    fieldset label:has(:checked){background:#ffecb9;border-color:#00695f;box-shadow:0 3px #00695f}
+    input{accent-color:#00695f;margin:0;width:18px;height:18px}
+    .comparison:has(#pixel:checked) .iphone,.comparison:has(#iphone:checked) .pixel{display:none}
+    .levels,.shots{display:grid;gap:clamp(20px,3.2vw,44px);margin-top:1.2rem}
+    .levels{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .shots{grid-template-columns:repeat(2,minmax(0,1fr))}
+    figure{margin:0}
+    .levels figure{display:flex;flex-direction:column;gap:1rem}
+    .levels a{margin-top:auto}
+    main img{display:block;width:100%;max-width:100%;border:1px solid #d6c9a9;border-radius:18px;box-shadow:0 5px #eadcbe}
+    .levels img{max-width:412px;margin:auto}
+    .shots figcaption{margin-top:.8rem}
+    .checks{display:grid;grid-template-columns:minmax(230px,.81fr) minmax(0,1.65fr);gap:clamp(20px,4vw,60px);align-items:start}
+    .checks img{max-width:365px;margin:auto}
+    dl{margin:0}
+    dt{font-weight:850;color:#00695f;font-size:1.18rem;margin-top:1.1rem}
+    dd{margin:.16rem 0 0}
+    footer a{display:inline-flex;align-items:center;min-height:48px}
+    @media(max-width:790px){
+      .levels,.shots{grid-template-columns:1fr;gap:2rem}
+      .levels{max-width:475px;margin:1.4rem auto}
+      .checks{grid-template-columns:1fr}
+      .checks figure{order:2}
+      fieldset label{padding:.4rem .6rem}
+      .intro{gap:1rem}
+    }
+    @media print{body{width:100%}figure,.checks{break-inside:avoid}main img{box-shadow:none}footer{display:none}}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand"><img src="../public/icon.svg" width="50" height="46" alt=""><span><b>Koper</b> Safarku</span></div>
+    <span>Audit lokal · 24 Desember 2026</span>
+  </header>
+  <main>
+    <h1>Koper Safarku di layar ponsel</h1>
+    <p class="lead">Anak bisa memilih kendaraan, mengikuti bacaan dan mencoba lagi saat jawabannya keliru. Ketiga jenjang diuji dengan simulasi sentuhan di Chromium dan WebKit. Pengujian dengan anak dan ponsel fisik masih diperlukan.</p>
+    <section class="comparison">
+      <div class="intro">
+        <h2>Tampilan setiap jenjang</h2>
+        <fieldset aria-label="Pilih profil simulasi">
+          <label><input id="pixel" type="radio" name="phone" checked>Pixel 7</label>
+          <label><input id="iphone" type="radio" name="phone">iPhone 13</label>
+        </fieldset>
+      </div>
+      <p class="pixel">Chromium · 412 × 839 piksel CSS. Ketuk gambar untuk membuka ukuran asli.</p>
+      <p class="iphone">WebKit · 390 × 664 piksel CSS. Ketuk gambar untuk membuka ukuran asli.</p>
+      <div class="levels">
+        <figure>
+          <figcaption><h3>PAUD</h3><p>Enam gambar kendaraan. Tanda centang dan tombol “Naik kapal laut” menguatkan pilihan anak.</p></figcaption>
+          <a class="pixel" href="mobile/pixel-paud.png"><img src="mobile/pixel-paud.png" alt="Kapal terpilih di profil Pixel 7"></a>
+          <a class="iphone" href="mobile/iphone-paud.png"><img src="mobile/iphone-paud.png" alt="Kapal terpilih di profil iPhone 13"></a>
+        </figure>
+        <figure>
+          <figcaption><h3>SD kelas 1–3</h3><p>Ketuk nomor atau teks. Sorotan kuning menyatukan tulisan Arab dan Latin, termasuk di tepi layar.</p></figcaption>
+          <a class="pixel" href="mobile/pixel-awal.png"><img src="mobile/pixel-awal.png" alt="Baris doa kedua disorot di profil Pixel 7"></a>
+          <a class="iphone" href="mobile/iphone-awal.png"><img src="mobile/iphone-awal.png" alt="Baris doa kedua disorot di profil iPhone 13"></a>
+        </figure>
+        <figure>
+          <figcaption><h3>SD kelas 4–6</h3><p>Jawaban benar ditandai hijau. Jika alasan belum tepat, petunjuk “Coba lagi” muncul di bawah pilihan.</p></figcaption>
+          <a class="pixel" href="mobile/pixel-lanjut.png"><img src="mobile/pixel-lanjut.png" alt="Petunjuk latihan jaket pelampung di profil Pixel 7"></a>
+          <a class="iphone" href="mobile/iphone-lanjut.png"><img src="mobile/iphone-lanjut.png" alt="Petunjuk latihan jaket pelampung di profil iPhone 13"></a>
+        </figure>
+      </div>
+    </section>
+    <section>
+      <h2>Saat layar diputar</h2>
+      <div class="shots">
+        <figure><a href="mobile/pixel-landscape.png"><img src="mobile/pixel-landscape.png" alt="Koper berada di kiri dan pilihan kendaraan di kanan"></a><figcaption>Pilihan PAUD di Chromium, 667 × 375. Gambar dan tombol naik terlihat bersamaan.</figcaption></figure>
+        <figure><a href="mobile/iphone-lesson.png"><img src="mobile/iphone-lesson.png" alt="Ilustrasi kapal berdampingan dengan pertanyaan"></a><figcaption>Latihan SD di WebKit, 667 × 375. Anak bisa menggulir jawaban sambil melihat ilustrasi.</figcaption></figure>
+      </div>
+    </section>
+    <section class="checks">
+      <figure><a href="mobile/iphone-blocked.png"><img src="mobile/iphone-blocked.png" alt="Tombol Ketuk untuk dengar berwarna kuning di atas koper"></a></figure>
+      <div>
+        <h2>Hasil uji lokal</h2>
+        <dl>
+          <dt>Satu ketukan untuk memulai cerita</dt>
+          <dd>Jika peramban menahan suara otomatis, tombol kuning “Ketuk untuk dengar” muncul. Narasi dan efek pilihan bisa diputar secara luring. Kedua profil berhasil membaca 31 narasi dan 11 efek.</dd>
+          <dt>Area ketuk minimal 48 × 48 piksel CSS</dt>
+          <dd>Pengujian memeriksa ukuran dan posisi kontrol pada 792 kombinasi tampilan. Pemeriksaan terpisah memastikan titik tengah kontrol aktif dapat dijangkau pada 53 halaman untuk setiap jenjang di kedua profil.</dd>
+          <dt>Enam kendaraan dalam satu kanvas</dt>
+          <dd>Ketika koper keluar dari layar, gambar 3D berhenti diperbarui. Gerak berlanjut saat koper kembali terlihat. Jeda yang dipilih anak tetap dihormati.</dd>
+          <dt>Gerak saat diuji dua kali</dt>
+          <dd>Pada putaran awal, simulasi iPhone mencatat empat jeda di atas 50 milidetik pada motor dan bus. Pada putaran kedua, seluruh 36 kombinasi berjalan tanpa jeda di atas 50 milidetik di Mac pengujian.</dd>
+          <dt>Hal yang perlu diuji langsung</dt>
+          <dd>Uji dengan pendamping untuk melihat ketepatan sentuhan anak. Periksa kejernihan suara, kelancaran pada ponsel kelas pemula, dan pengalaman setelah layar dikunci.</dd>
+        </dl>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <a href="mobile/iphone-320.png">Lihat layar 320 × 568</a>
+    <a href="audit-mobile.md">Buka catatan pengujian</a>
+    <a href="mobile/animasi.csv">Data animasi per kendaraan</a>
+  </footer>
+</body>
+</html>

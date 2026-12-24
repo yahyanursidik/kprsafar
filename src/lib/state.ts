@@ -9,6 +9,8 @@ interface Settings {
   mode: Mode;
   sound: boolean;
   effects: boolean;
+  ambience: boolean;
+  narration: boolean;
   motionOff: boolean;
   latin: boolean;
   classroom: boolean;
@@ -19,6 +21,8 @@ const defaults: State = {
   mode: 'awal',
   sound: true,
   effects: true,
+  ambience: true,
+  narration: true,
   motionOff: false,
   latin: true,
   classroom: false,
@@ -36,9 +40,11 @@ function read(): State {
     const data = JSON.parse(stored ?? '{}');
     if (!Object.hasOwn(modes, data.mode)) return { ...defaults };
     const state = { ...defaults, mode: data.mode };
-    for (const opt of ['sound', 'effects', 'motionOff', 'latin', 'classroom'] as const) {
+    for (const opt of ['sound', 'effects', 'ambience', 'narration', 'motionOff', 'latin', 'classroom'] as const) {
       if (typeof data[opt] === 'boolean') state[opt] = data[opt];
     }
+    // Keep an existing stories-only preference after upgrading.
+    if (data.ambience === undefined && !state.effects) state.ambience = false;
     if (routes.includes(data.last?.vehicle) && stages.some((s) => s.id === data.last.stage))
       state.last = data.last;
     state.cards = routes.filter((id) => Array.isArray(data.cards) && data.cards.includes(id));

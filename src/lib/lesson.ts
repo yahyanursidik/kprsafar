@@ -47,6 +47,7 @@ ordering?.querySelectorAll<HTMLButtonElement>('[data-sort]').forEach((b) => {
           : done === 1
             ? 'Kita sudah duduk di kendaraan. Apa berikutnya?'
             : 'Kita beristirahat di penginapan dulu, ya.';
+      messages!.scrollIntoView({ block: 'nearest' });
       return;
     }
     b.disabled = true;
@@ -57,6 +58,7 @@ ordering?.querySelectorAll<HTMLButtonElement>('[data-sort]').forEach((b) => {
         ? 'Urutannya sudah tepat! Apa yang kita tambahkan saat pulang?'
         : 'Sekarang pilih situasi berikutnya.';
     if (done === order.length) finish!.hidden = false;
+    messages!.scrollIntoView({ block: 'nearest' });
   };
 });
 if (finish) finish.onclick = () => postcard(v);
@@ -121,6 +123,7 @@ for (const unit of units) {
         if (!right) {
           message.textContent = answers.dataset.hint!;
           b.classList.add('hint');
+          feedback!.scrollIntoView({ block: 'nearest' });
           return;
         }
         message.textContent = answers.dataset.answer!;
@@ -141,9 +144,12 @@ for (const unit of units) {
       option.onclick = () => {
         const right = option.dataset.reason === 'yes';
         react(option, right);
-        message.textContent = right ? reason.dataset.explain! : reason.dataset.clue!;
+        message.textContent = right ? reason.dataset.explain! : 'Coba lagi. ' + reason.dataset.clue;
         options.forEach((b) => b.classList.toggle('retry', !right && b === option));
-        if (!right) return;
+        if (!right) {
+          message.scrollIntoView({ block: 'nearest' });
+          return;
+        }
         reason.classList.add('solved');
         options.forEach((b) => (b.disabled = true));
         activeMode();

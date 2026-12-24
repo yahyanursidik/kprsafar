@@ -3,14 +3,16 @@ import { ease } from './suitcase';
 type Tween = (progress: number) => void;
 
 // Both timelines run on the same frame. Panning the camera never cancels a journey.
-export function createMotion(draw: () => void) {
+export function createMotion(draw: (dt?: number) => void) {
   let frame = 0;
   let last: number | undefined;
   let journey: ((dt: number) => boolean) | undefined;
   let camera: ((dt: number) => boolean) | undefined;
   let paused = false;
+  let visible = true;
+  let dirty = false;
   function request() {
-    if (!frame && !document.hidden && (camera || (journey && !paused))) {
+    if (!frame && visible && !document.hidden && (dirty || camera || (journey && !paused))) {
       frame = requestAnimationFrame(tick);
     }
   }
@@ -20,7 +22,8 @@ export function createMotion(draw: () => void) {
     last = now;
     if (!paused && journey?.(dt)) journey = undefined;
     if (camera?.(dt)) camera = undefined;
-    draw();
+    dirty = false;
+    draw(dt);
     request();
     if (!frame) last = undefined;
   }
@@ -28,10 +31,8 @@ export function createMotion(draw: () => void) {
     cancelAnimationFrame(frame);
     frame = 0;
     last = undefined;
-    if (!document.hidden) {
-      draw();
-      request();
-    }
+    dirty = true;
+    request();
   }
   document.addEventListener('visibilitychange', visibility);
   function animate(ms: number, tween: Tween) {
@@ -45,6 +46,16 @@ export function createMotion(draw: () => void) {
   }
   return {
     animate,
+    invalidate() {
+      dirty = true;
+      request();
+    },
+    setVisible(value: boolean) {
+      if (value === visible) return;
+      visible = value;
+      visibility();
+      if (journey && !paused) return value ? 'resume' : 'suspend';
+    },
     start(update: (dt: number) => boolean) {
       journey = update;
       paused = false;

@@ -90,7 +90,7 @@ const cues: Record<string, Parameters<typeof soundEffect>[0]> = {
   singgah: 'kunci',
   keluar: 'pintu',
   safar: 'tas',
-  pulang: 'kayu',
+  pulang: 'kartu',
 };
 export function react(button: HTMLButtonElement, right: boolean, feedback?: HTMLElement, after?: Narration) {
   endReaction();
@@ -98,7 +98,7 @@ export function react(button: HTMLButtonElement, right: boolean, feedback?: HTML
   const img = button.querySelector('img');
   const toy = img?.src.split('/').pop()?.split('.')[0] ?? button.dataset.sort;
   const key = toy ?? (button.closest('[data-narration="singgah"]') ? 'singgah' : '');
-  soundEffect(right ? (cues[key] ?? 'kayu') : 'ketuk', after);
+  soundEffect(right ? (button.hasAttribute('data-reason') ? 'cap' : cues[key] ?? 'kayu') : 'ketuk', after);
   if (img && feedback && right) {
     // Move the chosen object into the result so it can finish moving while
     // the explanation is already readable, including with the keyboard.

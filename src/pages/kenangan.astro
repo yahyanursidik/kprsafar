@@ -31,7 +31,7 @@ import { vehicles, routes, journey, lines } from '../data/trip';
 </Layout>
 <script>
   import {state} from '../lib/state';
-  import {play} from '../lib/audio';
+  import {soundEffect} from '../lib/audio';
   const route=new URL(location.href).searchParams.get('rute');
   const group=document.querySelector<HTMLElement>('.postcards')!;
   document.getElementById('empty')!.hidden=!!state.cards.length;
@@ -44,7 +44,7 @@ import { vehicles, routes, journey, lines } from '../data/trip';
     if(v===route){
       group.prepend(card);
       document.querySelector<HTMLElement>('.welcome-back')!.hidden=false;
-      if(state.mode==='paud')play('selesai',true);
+      soundEffect('kartu',state.mode==='paud' ? 'selesai' : undefined);
     }
   }
 </script>

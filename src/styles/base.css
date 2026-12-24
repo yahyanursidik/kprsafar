@@ -14,6 +14,8 @@
   line-height: 1.5;
   font-weight: 620;
   font-synthesis: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 * {
   box-sizing: border-box;
@@ -31,6 +33,7 @@ figure {
 }
 body {
   min-height: 100svh;
+  padding-bottom: env(safe-area-inset-bottom);
 }
 img {
   display: block;
@@ -153,6 +156,7 @@ header {
 }
 .brand {
   gap: 10px;
+  min-height: 48px;
   letter-spacing: -0.035em;
   white-space: nowrap;
   color: var(--ink);
@@ -305,6 +309,25 @@ nav a[aria-current]::after {
 .listen.playing svg:first-child {
   display: none;
 }
+.listen.needs-tap {
+  padding-inline: 12px;
+  gap: 6px;
+  border-radius: 16px;
+  background: var(--honey);
+  color: var(--ink);
+  font-weight: 850;
+}
+.listen.needs-tap:active {
+  background: #ffbf3e;
+}
+@media (pointer: coarse) {
+  .listen, .back, .text-btn {
+    min-width: 48px;
+  }
+  a:active, button:active:not(:disabled), summary:active {
+    filter: brightness(.91);
+  }
+}
 .audio-error,
 .feedback {
   font-size: 0.94rem;
@@ -353,8 +376,10 @@ dialog h2 {
   width: 32px;
   height: 32px;
 }
-.level-item[aria-pressed='true'],
-.level-item:hover {
+@media (hover: hover) {
+  .level-item:hover { border-color: var(--sea) }
+}
+.level-item[aria-pressed='true'] {
   background: #e6f6eb;
   color: var(--sea);
   border-color: var(--sea);
@@ -554,4 +579,45 @@ dialog h2 {
   nav a {
     gap: 3px;
   }
+}
+@media (max-width: 800px) and (max-height: 600px) {
+  .bar {
+    padding-top: 4px;
+    row-gap: 2px;
+  }
+  dialog {
+    padding: 14px;
+    max-height: 93svh;
+    overscroll-behavior: contain;
+  }
+  dialog h2 {
+    margin: 6px 0 20px;
+  }
+}
+@media (min-width: 540px) and (max-width: 1020px) and (max-height: 520px) {
+  .bar {
+    flex-wrap: nowrap;
+    min-height: 56px;
+    padding-block: 4px;
+    gap: 8px;
+  }
+  nav {
+    order: 0;
+    width: auto;
+    gap: clamp(9px, 2vw, 22px);
+  }
+  nav a {
+    font-size: .79rem;
+    gap: 4px;
+  }
+  .brand {
+    min-width: 48px;
+    font-size: 1.08rem;
+  }
+  .brand img { width: 40px }
+  .level { padding: 0 6px }
+  .level svg:first-child { display: none }
+}
+@media (min-width: 540px) and (max-width: 749px) and (max-height: 520px) {
+  .brand span, nav a svg { display: none }
 }

@@ -1,5 +1,7 @@
 # Hasil pemeriksaan Koper Safarku
 
+Arsip ini mencatat versi sebelum [audit Android dan iPhone](audit-mobile.md). Laporan terbaru memuat hasil lokal per jenjang, uji audio dan ukuran area ketuk.
+
 Cakupan pemeriksaan adalah versi pengembangan lokal. Pengujian antarmuka memakai Playwright dan Chromium. Pemeriksaan ini tidak mencakup persetujuan materi agama, pengujian keluarga, Android atau iOS fisik, dan pengukuran laju bingkai perangkat nyata.
 
 ## Hasil teknis

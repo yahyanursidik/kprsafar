@@ -3,6 +3,11 @@ import { save, state } from './state';
 
 let current: HTMLAudioElement | null = null;
 let active = '';
+// Keep the element that received the child's tap when a cue leads into a story.
+const player = new Audio();
+let attempt = 0;
+let waiting = '';
+let retryIntro: (() => void) | undefined;
 let effect: { clip: HTMLAudioElement; travel: boolean; start: () => void } | null = null;
 type Sound =
   | 'langkah'
@@ -15,13 +20,21 @@ type Sound =
   | 'pintu'
   | 'terbang'
   | 'layar'
-  | 'dermaga';
+  | 'dermaga'
+  | 'cap'
+  | 'kartu';
 
 export function quiet() {
   if (!effect) return;
   effect.clip.onended = effect.clip.onerror = null;
   effect.clip.pause();
   effect = null;
+}
+
+function offerTap(track: string, intro?: () => void) {
+  waiting = track;
+  retryIntro = intro;
+  notify();
 }
 
 // The pause control belongs to the vehicle. Stories and answer cues are independent.
@@ -31,7 +44,7 @@ export function pauseTravelSound(paused: boolean) {
   else effect.start();
 }
 
-// Only one sound at a time. The next story, if any, belongs to this tap only.
+// One foreground cue at a time. Background recordings have independent gain.
 export function soundEffect(id: Sound, after?: Narration) {
   quiet();
   const continueStory = () => {
@@ -39,48 +52,67 @@ export function soundEffect(id: Sound, after?: Narration) {
   };
   if (document.hidden || !state.sound || (current && !current.paused)) return;
   if (!state.effects) return continueStory();
-  const clip = new Audio('/audio/efek/' + id + '.mp3');
+  // A paused narration keeps its position while an independent effect plays.
+  const clip = current ? new Audio() : player;
+  clip.src = '/audio/efek/' + id + '.mp3';
   const travel = id === 'terbang' || id === 'layar' || id === 'dermaga';
   clip.volume = travel ? 0.55 : 0.82;
-  function finish() {
-    if (effect?.clip !== clip) return;
+  function finish(error?: DOMException) {
+    if (effect?.start !== start) return;
     quiet();
+    if (after && state.narration && error?.name === 'NotAllowedError') {
+      offerTap(after, () => soundEffect(id, after));
+      return;
+    }
     continueStory();
   }
-  clip.onended = clip.onerror = finish;
+  clip.onended = clip.onerror = () => finish();
   function start() {
     clip.play().catch((error) => {
-      if (error.name !== 'AbortError') finish();
+      if (error.name !== 'AbortError') finish(error);
     });
   }
   effect = { clip, travel, start };
   start();
 }
-function notify(error = false) {
+function notify(failed = '') {
   document.querySelectorAll<HTMLButtonElement>('[data-listen]').forEach((button) => {
     const playing = button.dataset.listen === active && current && !current.paused;
+    const blocked = button.dataset.listen === waiting;
+    button.classList.toggle('needs-tap', blocked);
     button.classList.toggle('playing', Boolean(playing));
+    const error = button.nextElementSibling;
+    if (error instanceof HTMLElement && error.hasAttribute('data-audio-error'))
+      error.hidden = button.dataset.listen !== failed;
     const label = button.querySelector('span');
     if (label)
-      label.textContent = playing
-        ? 'Jeda'
-        : button.dataset.listen === active && current
-          ? 'Teruskan'
-          : button.dataset.label || 'Dengarkan lagi';
+      label.textContent = blocked
+        ? 'Ketuk untuk dengar'
+        : playing
+          ? 'Jeda'
+          : button.dataset.listen === active && current
+            ? 'Teruskan'
+            : button.dataset.label || 'Dengarkan lagi';
   });
-  document.querySelectorAll<HTMLElement>('[data-audio-error]').forEach((n) => (n.hidden = !error));
   document.dispatchEvent(
     new CustomEvent('safar:audio', { detail: { active, playing: Boolean(current && !current.paused) } }),
   );
 }
 export function stop() {
+  attempt++;
   quiet();
-  current?.pause();
+  if (current) {
+    current.onended = current.ontimeupdate = current.onerror = null;
+    current.pause();
+  }
   current = null;
   active = '';
+  waiting = '';
+  retryIntro = undefined;
   notify();
 }
 export function play(track: Narration | string, auto = false, onTime?: (ms: number) => void) {
+  if (auto && !state.narration) return;
   quiet();
   if (!state.sound) {
     if (auto) return;
@@ -89,7 +121,9 @@ export function play(track: Narration | string, auto = false, onTime?: (ms: numb
   if (track !== active || !current) {
     stop();
     active = track;
-    const clip = new Audio(track.startsWith('/') ? track : '/audio/' + track + '.mp3');
+    const clip = player;
+    clip.volume = 1;
+    clip.src = track.startsWith('/') ? track : '/audio/' + track + '.mp3';
     current = clip;
     clip.onended = () => {
       if (clip === current) stop();
@@ -100,34 +134,46 @@ export function play(track: Narration | string, auto = false, onTime?: (ms: numb
   } else if (auto) {
     current.currentTime = 0;
   } else if (!current.paused) {
+    attempt++;
     current.pause();
     notify();
     return;
   }
   const clip = current;
+  const id = ++attempt;
+  const failed = (error?: DOMException) => {
+    if (id !== attempt || current !== clip) return;
+    stop();
+    if (auto && error?.name === 'NotAllowedError') offerTap(track);
+    else if (error?.name !== 'AbortError') notify(track);
+  };
+  clip.onerror = () => failed();
   clip
     .play()
     .then(() => {
-      if (current === clip) notify();
+      if (id === attempt && current === clip) notify();
     })
-    .catch((error) => {
-      if (current !== clip) return;
-      stop();
-      if (!auto || error.name !== 'NotAllowedError') notify(true);
-    });
+    .catch(failed);
 }
 document.addEventListener('click', (e) => {
   const trigger = (e.target as Element).closest<HTMLElement>('[data-listen]');
-  if (trigger?.dataset.listen) play(trigger.dataset.listen);
+  const track = trigger?.dataset.listen;
+  if (!track) return;
+  if (track === waiting && retryIntro) {
+    const retry = retryIntro;
+    stop();
+    retry();
+  } else play(track);
 });
 document.addEventListener('safar:settings', () => {
   if (!state.sound || !state.effects) quiet();
-  if (!state.sound && current) stop();
+  if (!state.sound && (current || waiting)) stop();
 });
 window.addEventListener('pagehide', stop);
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) quiet();
   if (document.hidden && current) {
+    attempt++;
     current.pause();
     notify();
   }

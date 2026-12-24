@@ -1,10 +1,12 @@
 ---
 import Layout from '../components/Layout.astro';
-import {ChevronLeft,ArrowUpRight,Download,Trash,GraduationCap,Volume2,AudioLines,Type,Rotate3d,Presentation} from '@lucide/astro';
+import {ChevronLeft,ArrowUpRight,Download,Trash,GraduationCap,Volume2,AudioLines,Wind,Speech,Type,Rotate3d,Presentation} from '@lucide/astro';
 import {sources} from '../data/prayers';
 const settings=[
-  {id:'sound',title:'Suara aplikasi',Icon:Volume2,note:'Atur suara cerita dan efek sekaligus. Pada jenjang PAUD, cerita juga diputar di setiap tahap jika peramban mengizinkan.'},
-  {id:'effects',title:'Efek suara',Icon:AudioLines,note:'Dengarkan bunyi benda saat anak menjawab, deru pesawat, serta suara ombak dan klakson kapal. Matikan untuk mendengar cerita saja.'},
+  {id:'sound',title:'Suara aplikasi',Icon:Volume2,note:'Nyalakan atau matikan seluruh suara. Pilihan di bawah tetap tersimpan.'},
+  {id:'narration',title:'Narasi otomatis',Icon:Speech,note:'Kang Yahya menyapa anak, menyebut kendaraan, dan memandu kegiatan PAUD. Jika narasi otomatis mati atau dibatasi peramban, ketuk Dengar cerita.'},
+  {id:'effects',title:'Efek suara',Icon:AudioLines,note:'Dengarkan klik koper, bunyi pilihan, gesper dan kartu pos.'},
+  {id:'ambience',title:'Suasana perjalanan',Icon:Wind,note:'Dengarkan burung, roda kereta, ombak dan suara kendaraan. Latar mengecil saat cerita diputar dan hening saat membaca doa.'},
   {id:'latin',title:'Teks Latin',Icon:Type,note:'Gunakan sebagai bantuan saat mengikuti bacaan.'},
   {id:'motionOff',title:'Kurangi gerak',Icon:Rotate3d,note:'Ganti diorama bergerak dengan gambar. Pengaturan perangkat tetap berlaku.'},
   {id:'classroom',title:'Mode kelas',Icon:Presentation,note:'Perbesar teks Arab dan ringkas navigasi saat membuka bacaan.'},
@@ -47,7 +49,7 @@ const settings=[
         </section>
         <section id="sumber">
           <h2>Sumber bacaan</h2>
-          <p class="draft">Naskah masih berupa draf untuk ditelaah bersama pengajar Al-Qur’an dan penelaah hadis. Suara sintetis hanya untuk cerita Indonesia. Rekaman Arab belum tersedia.</p>
+          <p class="draft">Naskah masih berupa draf untuk ditelaah bersama pengajar Al-Qur’an dan penelaah hadis. Cerita dan petunjuk berbahasa Indonesia memakai suara sintetis Kang Yahya. Bacaan Arab dipandu pendamping.</p>
           {Object.values(sources).map(s=><a class="ref" href={s.url} target="_blank" rel="noopener noreferrer"><span>{s.name}<small>{s.note}</small></span><ArrowUpRight/></a>)}
         </section>
         <section>
@@ -67,7 +69,7 @@ const settings=[
 </Layout>
 <script>
   import { state, save } from '../lib/state';
-  const options=['sound','effects','motionOff','latin','classroom'] as const;
+  const options=['sound','narration','effects','ambience','motionOff','latin','classroom'] as const;
   function sync(){
     for(const key of options){
       const element=document.getElementById(key) as HTMLInputElement;

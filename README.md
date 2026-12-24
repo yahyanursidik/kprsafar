@@ -4,7 +4,9 @@ Aplikasi belajar adab dan doa safar untuk PAUD dan SD. Anak dapat bermain tanpa 
 
 ![Beranda Koper Safarku](docs/beranda.png)
 
-[Pratinjau ponsel](docs/ponsel.png) · [Audit ikon dan ilustrasi](docs/audit-ilustrasi.html) · [Hasil uji antarmuka](docs/pemeriksaan.md)
+[Audit Android dan iPhone](docs/audit-mobile.html) · [Pratinjau ponsel](docs/ponsel.png) · [Audit ikon dan ilustrasi](docs/audit-ilustrasi.html) · [Hasil uji antarmuka](docs/pemeriksaan.md)
+
+[Kang Yahya di kapal](docs/kang-yahya/cuplikan-kapal.wav) · [Narasi dengan efek dan suasana](docs/kang-yahya/dengan-suasana.mp3) · [Efek dan suasana saja](docs/suasana-perjalanan.mp3) · [Putar per klip](docs/uji-narasi.html) · [Naskah Kang Yahya](docs/naskah-kang-yahya.csv)
 
 [Kapal laut dan jet penumpang](docs/kapal-dan-jet.mp4) · [Cuplikan latihan pesawat](docs/pesawat-dan-jawaban.mp4) · [Lihat empat rute darat](docs/perjalanan-3d.mp4) · [Dengarkan kumpulan narasi](docs/narasi-perjalanan.mp3)
 
@@ -41,7 +43,7 @@ Worker `kprsafar` menyajikan halaman yang sudah dibuat Astro. [Konfigurasi Wrang
 | Build command | `npm run build` |
 | Deploy command | `npx wrangler deploy` |
 
-Jalankan `npm run check:cloudflare` untuk membuat situs dan memeriksa paket dengan Wrangler tanpa menerbitkannya. Proses build akan berhenti jika halaman awal, halaman perjalanan, narasi pembuka, atau model koper hilang dari hasil build. Setelah deploy, cocokkan nilai `version` di `/paket.json` dengan log build dan uji `/perjalanan/`.
+Jalankan `npm run check:cloudflare` untuk membuat situs dan memeriksa paket dengan Wrangler tanpa menerbitkannya. Proses build akan berhenti jika halaman awal, halaman perjalanan atau model koper hilang, atau jika salah satu berkas narasi tidak ada atau kosong. Setelah deploy, cocokkan nilai `version` di `/paket.json` dengan log build dan uji `/perjalanan/`.
 
 ## Kegiatan sesuai jenjang
 
@@ -82,10 +84,15 @@ Pembagian baris hanya membantu mengikuti tulisan. Untuk pelafalan dan tempat ber
 Naskah dari Brief Koper Safarku versi 1.0 masih berstatus **draf**. Sebelum dipublikasikan, minta pengajar dan penelaah hadis memeriksa Arab, Latin, makna, konteks, sumber, serta pengucapan dan jeda. Jenis kendaraan tidak menentukan status safar. Instruksi teknis kendaraan dipisahkan dari sumber doa.
 
 - Edit teks di `src/data/lafaz.json`. `src/data/prayers.ts` menyusun doa awal dan pulang dari tujuh bagian yang sama. Tambahan pulang berada paling akhir. Jika ejaan berubah, periksa juga jumlah kata Arab dan Latin dalam `groups`. Tes memeriksa penyatuan kembali semua huruf, tanda baca dan harakat.
-- Aplikasi memuat 31 klip narasi sintetis dari Sound. Narator memakai profil pria yang dipilih sebelumnya. Sampel M4A dipakai secara lokal sebagai acuan irama, penekanan dan keseimbangan frekuensi. Sound tidak menerima M4A tersebut sebagai suara sumber. Sampel asli tidak ikut dalam aplikasi. Klip ini masih berupa draf karena warna suara berbeda pada beberapa kalimat dan nama kendaraan. [WAV gabungan](docs/narasi-perjalanan.wav) dan [MP3 gabungan](docs/narasi-perjalanan.mp3) tersedia untuk ditinjau. Aplikasi hanya memutar klip terpisah di `public/audio/` dengan transkrip dari `src/data/narasi.json`.
-- [Pembuka baru](docs/pembuka.wav) memakai kalimat utuh dari rekaman baru dan diekspor sebagai [mulai.mp3](public/audio/mulai.mp3). Kalimat “Assalamualaikum! Hari ini kita mau safar. Mau naik apa?” berlaku untuk semua rute. [Pelafalan kata “safar”](docs/pelafalan-safar.mp3) juga ditinjau dalam narasi berangkat dan pulang. Anak mendengar “Bismillah” saat kapal berlayar, “Masya Allah” saat melihat sawah dan bukit, “Subhanallah” saat melihat lembah, serta “Alhamdulillah” saat tiba di tujuan.
+- Kang Yahya menjadi narator bawaan untuk 31 klip cerita dan petunjuk Indonesia di semua jenjang. Suara sintetis dibuat di ElevenLabs dengan model Eleven v4, bahasa Indonesia, stabilitas 50% dan kemiripan 75%. Pemutar memakai MP3 di `public/audio/` sesuai `src/data/narasi.json`. Pemutaran berjalan di perangkat tanpa akun, kunci API atau permintaan ke ElevenLabs. [Dengarkan semua klip dalam MP3](docs/narasi-perjalanan.mp3) atau [WAV](docs/narasi-perjalanan.wav).
+- [Sapaan](public/audio/mulai.mp3), [pertanyaan pelampung](public/audio/pelampung.mp3) dan [ajakan berangkat](public/audio/berangkat.mp3) mempertahankan ketiga rekaman uji. [Dengarkan pelafalan “safar”](docs/pelafalan-safar.mp3) pada pembuka, keberangkatan dan kepulangan. Anak mendengar “Bismillah” saat kapal berlayar, “Masya Allah” saat melihat sawah dan bukit, “Subhanallah” saat melihat lembah, serta “Alhamdulillah” saat tiba di tujuan.
 - Bila suara aktif dan peramban mengizinkan, **Mulai perjalanan** memutar pengantar. Memilih kendaraan memutar namanya. Masuk dari pilihan ke peta memutar satu dari enam cerita rute. Tombol **Dengar cerita** tetap tersedia jika peramban membatasi pemutaran otomatis.
-- Sebelas efek dari Sound disunting menjadi klip pendek di `public/audio/efek/`. [Dengarkan semua efek](docs/efek-pilihan.mp3). Tombol suara di bagian atas mengendalikan seluruh audio. Pilih **Pendamping** lalu matikan **Efek suara** untuk mendengar narasi saja. Klakson pendek berbunyi sebelum narasi peta kapal. Pratinjau dan pengulangan pelayaran memakai klip ombak yang lebih panjang. Tombol jeda dan lanjut mengatur gerak kendaraan sekaligus efeknya. Memulai cerita akan menghentikan efek aktif. Saat PAUD, efek pilihan selesai sebelum narasi berangkat diputar. **Kurangi gerak** mengikuti preferensi perangkat dan mengendalikan gerakan secara terpisah.
+- Aplikasi memuat 15 efek pendek dan 7 latar dari Sound. [Cuplikan 25 detik](docs/suasana-perjalanan.wav) memperdengarkan pengait koper, burung, balok kayu, enam kendaraan, klakson dermaga, cap dan kartu pos. Cuplikan menaikkan volume agar tiap bunyi mudah diperiksa. Dalam aplikasi, suara latar lebih pelan. [Contoh efek sebelumnya](docs/efek-pilihan.mp3) tetap tersedia.
+- Buka **Pendamping** untuk mengatur **Narasi otomatis**, **Efek suara**, dan **Suasana perjalanan** secara terpisah. Ketika narasi otomatis dimatikan, anak tetap dapat memilih **Dengar cerita**. Matikan efek dan suasana untuk mendengar narasi saja. Tombol pengeras suara mengatur seluruh audio.
+- Suasana memakai rekaman MP3 lokal di `public/audio/suasana/`. Pemutar Web Audio memuat latar sesuai rute setelah interaksi atau ketika peramban mengizinkan cerita. Suara latar mengecil ketika narator berbicara, mengikuti jeda kendaraan dan memudar setelah sekitar 16 detik. Latar hening pada mode kelas, halaman doa, serta setelah jawaban benar membuka bacaan. Bila Web Audio tidak tersedia, narasi dan efek utama tetap memakai pemutar media biasa.
+- Klakson pendek mengawali cerita peta kapal. Saat PAUD, efek jawaban benar diikuti narasi berangkat jika narasi otomatis aktif. **Kurangi gerak** mengatur animasi secara terpisah.
+- Buka [halaman perbandingan lokal](docs/uji-narasi.html) dari folder proyek. **Putar B** memutar berkas Kang Yahya yang dipakai aplikasi. **Putar A** memutar draf lama untuk tiga contoh pertama atau berkas yang dipilih dari perangkat. Pilihan manual berlaku hingga halaman dimuat ulang. Arsip di `docs/` berada di luar paket aplikasi.
+- [Daftar 31 naskah](docs/naskah-kang-yahya.csv) memuat teks, arahan, penanda Eleven v4, versi terpilih, durasi dan volume setiap klip. Volume disetarakan sekitar −22 LUFS. Untuk merekam ulang, gunakan teks berpenanda dan tinjau kembali pelafalan serta jeda sebelum mengganti MP3. Lihat [panduan ekspresi ElevenLabs](https://elevenlabs.io/docs/overview/capabilities/text-to-speech/best-practices).
 - Rekaman Arab belum disertakan. Setelah ada rekaman utuh yang diperiksa, letakkan berkas di `public/audio/` dan isi `src/data/rekaman.json` dengan kunci ID doa. Setiap objek berisi `src`, `durationMs`, `reviewer` dan larik `cues`. Setiap penanda perlu `phraseId`, `startMs` dan `endMs` berdasarkan rekaman sebenarnya. Urutan mengikuti `prayers[id].order`. Periksa ulang persetujuan bila ada perubahan.
 - Validator memeriksa data, batas terhadap durasi yang dicantumkan, urutan, dan keberadaan berkas. Validasi ini tidak menilai kebenaran agama, makhraj atau kesesuaian durasi terhadap gelombang audio. Rekaman lambat, latihan mengulang dengan jeda otomatis dan proses persetujuan editorial belum termasuk.
 
@@ -119,8 +126,11 @@ Blender menulis hasil antara di `.cache/`. Gambar, audio dan GLB yang diperlukan
 npm run check
 npm test
 npm run build
-npx playwright install chromium
+npx playwright install chromium webkit
 npm run test:browser
+npm run test:mobile
 ```
 
-Playwright menggunakan server pratinjau lokal di port 4173. Skrip memeriksa perjalanan semua jenjang, akses doa, kontrol audio, penyimpanan, luring, navigasi papan ketik dan tata letak. Uji keluarga, perangkat Android dan iOS fisik serta proyektor kelas masih diperlukan sebelum rilis publik.
+Playwright menggunakan server pratinjau lokal di port 4173. Skrip memeriksa perjalanan semua jenjang, akses doa, kontrol audio, penyimpanan, luring, navigasi papan ketik dan tata letak.
+
+`test:mobile` memakai profil sentuh Pixel 7 di Chromium dan iPhone 13 di WebKit. Jika peramban menahan suara setelah pindah halaman, tombol **Ketuk untuk dengar** memulai cerita. Lihat [laporan beserta tangkapan layar dan cara mengukur gerak](docs/audit-mobile.md). Kinerja perangkat fisik, pengalaman anak bersama pendamping dan tampilan proyektor masih perlu diuji langsung.
